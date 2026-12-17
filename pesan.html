@@ -2,11 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="supermad-build" content="2026.12.16-1716">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="preconnect" href="https://unpkg.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://tniozbaqrsukkxecwidc.supabase.co" crossorigin>
 <title>Pesan Paket Lengkap SUPERMAD</title>
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -68,10 +64,888 @@ table.daftar td{padding:8px;border-top:1px solid var(--border);vertical-align:to
 <body>
 <div id="root"><div style="padding:40px;text-align:center;font-family:sans-serif;color:#4a6b63">Memuat halaman pemesanan…</div></div>
 <script>
-/* SUPERMAD build 2026.12.16-1716 — dikompilasi dari file sumber; edit file sumbernya, bukan file ini */
-var P=Object.defineProperty,j=Object.defineProperties;var x=Object.getOwnPropertyDescriptors;var C=Object.getOwnPropertySymbols;var B=Object.prototype.hasOwnProperty,T=Object.prototype.propertyIsEnumerable;var w=(a,e,n)=>e in a?P(a,e,{enumerable:!0,configurable:!0,writable:!0,value:n}):a[e]=n,f=(a,e)=>{for(var n in e||(e={}))B.call(e,n)&&w(a,n,e[n]);if(C)for(var n of C(e))T.call(e,n)&&w(a,n,e[n]);return a},h=(a,e)=>j(a,x(e));const SUPA_URL="https://tniozbaqrsukkxecwidc.supabase.co",SUPA_KEY="sb_publishable_ePzLJn5SqfTCgxUNh1qOMg_oJZwpXpd",VERSI="2026.12.16-1716",sb=supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{storageKey:"supermad-kasir-auth",persistSession:!0}}),{useState,useEffect}=React,rupiah=a=>"Rp "+Number(a||0).toLocaleString("id-ID"),tglID=(a,e)=>{if(!a)return"\u2014";const n=new Date(String(a).length<=10?a+"T00:00:00":a);return n.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+(e?" "+n.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}):"")},UKURAN={kecil:"Kecil (\u2264 15 guru)",sedang:"Sedang (16\u201335 guru)",besar:"Besar (> 35 guru)"},ukuranDari=a=>a<=15?"kecil":a<=35?"sedang":"besar",STATUS={menunggu_bayar:["Menunggu pembayaran","#92400e","#fffbeb"],menunggu_verifikasi:["Menunggu verifikasi","#1d4ed8","#eff6ff"],lunas:["Lunas","#166534","#dcfce7"],ditolak:["Bukti ditolak","#991b1b","#fef2f2"],batal:["Batal","#475569","#f1f5f9"]},Status=({s:a})=>{const e=STATUS[a]||[a,"#334155","#f1f5f9"];return React.createElement("span",{className:"status",style:{color:e[1],background:e[2]}},e[0])};function terbilang(a){a=Math.floor(Number(a)||0);const e=["","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh","sebelas"],n=t=>t<12?e[t]:t<20?n(t-10)+" belas":t<100?n(Math.floor(t/10))+" puluh "+n(t%10):t<200?"seratus "+n(t-100):t<1e3?n(Math.floor(t/100))+" ratus "+n(t%100):t<2e3?"seribu "+n(t-1e3):t<1e6?n(Math.floor(t/1e3))+" ribu "+n(t%1e3):t<1e9?n(Math.floor(t/1e6))+" juta "+n(t%1e6):n(Math.floor(t/1e9))+" miliar "+n(t%1e9),o=n(a).replace(/\s+/g," ").trim();return o?o.charAt(0).toUpperCase()+o.slice(1)+" rupiah":"Nol rupiah"}function salin(a,e){const n=()=>e("\u{1F4CB} Disalin: "+a);if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(a).then(n).catch(()=>e("Salin manual: "+a,"warning"));else{const o=document.createElement("textarea");o.value=a,document.body.appendChild(o),o.select();try{document.execCommand("copy"),n()}catch(t){e("Salin manual: "+a,"warning")}o.remove()}}function qrDataUrl(a,e){if(typeof QRCode=="undefined")return null;const n=document.createElement("div");new QRCode(n,{text:a,width:e||110,height:e||110,correctLevel:QRCode.CorrectLevel.M});const o=n.querySelector("canvas");return o?o.toDataURL("image/png"):(n.querySelector("img")||{}).src||null}function perkecilGambar(a,e,n,o){return new Promise((t,c)=>{const p=new FileReader;p.onload=()=>{const m=new Image;m.onload=()=>{const d=Math.min(1,e/Math.max(m.width,m.height)),l=document.createElement("canvas");l.width=Math.round(m.width*d),l.height=Math.round(m.height*d),l.getContext("2d").drawImage(m,0,0,l.width,l.height),n==="image/png"?t(l.toDataURL("image/png")):l.toBlob(s=>s?t(s):c(new Error("Gagal memproses gambar")),"image/jpeg",o||.85)},m.onerror=()=>c(new Error("Berkas bukan gambar yang valid")),m.src=p.result},p.onerror=()=>c(new Error("Gagal membaca berkas")),p.readAsDataURL(a)})}const urlVerifikasi=a=>location.origin+location.pathname+"?v="+encodeURIComponent(a),urlCek=(a,e)=>location.origin+location.pathname+"?kode="+encodeURIComponent(a)+"&npsn="+encodeURIComponent(e);function Kepala({toko:a}){return React.createElement("div",{className:"kepala"},React.createElement("div",{className:"wadah"},React.createElement("div",{style:{width:42,height:42,borderRadius:11,background:"var(--g)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"1.3rem"}},"\u{1F4CB}"),React.createElement("div",{style:{flex:1,minWidth:0}},React.createElement("div",{style:{fontWeight:900,fontSize:"1.05rem"}},"SUPERMAD \xB7 Paket Lengkap"),React.createElement("div",{style:{fontSize:".72rem",opacity:.75}},"Pemesanan langganan madrasah",a&&a.nama_usaha?" \xB7 "+a.nama_usaha:"")),React.createElement("a",{href:"./",style:{color:"#fde68a",fontSize:".78rem",fontWeight:700,textDecoration:"none"}},"\u2190 Ke SUPERMAD")))}function BannerUji({toko:a}){return!a||!a.mode_uji?null:React.createElement("div",{style:{background:"#fef2f2",border:"1.5px solid #fca5a5",color:"#991b1b",borderRadius:10,padding:"10px 14px",fontSize:".8rem",margin:"14px 0",lineHeight:1.6}},"\u{1F9EA} ",React.createElement("b",null,"MODE UJI COBA.")," Halaman ini belum melayani pembayaran sungguhan. Invoice yang terbit bertanda",React.createElement("b",null,' "CONTOH \u2014 BELUM BERLAKU"')," dan bukan bukti transaksi sah. Jangan melakukan transfer.")}function FormPesan({toko:a,toast:e,onSelesai:n}){const o=new URLSearchParams(location.search),[t,c]=useState({npsn:o.get("npsn")||"",nama:o.get("nama")||"",jenjang:o.get("jenjang")||"",kabkota:o.get("kabkota")||"",guru:o.get("guru")||"",pemesan:"",jabatan:"Operator",hp:"",email:""}),[p,m]=useState(!1),d=(r,g)=>c(b=>h(f({},b),{[r]:g})),l=parseInt(t.guru)||0,s=l?ukuranDari(l):null,i=s&&a?a["harga_"+s]:null;async function u(r){r.preventDefault(),m(!0);const{data:g,error:b}=await sb.rpc("supermad_pesanan_buat",{p_npsn:t.npsn,p_nama_madrasah:t.nama,p_jenjang:t.jenjang,p_kabkota:t.kabkota,p_jumlah_guru:l,p_pemesan_nama:t.pemesan,p_pemesan_jabatan:t.jabatan,p_pemesan_hp:t.hp,p_pemesan_email:t.email});if(m(!1),b||g&&g.error){e(g&&g.error||"Gagal: "+b.message,"error");return}g.lama&&e("Madrasah ini sudah punya pesanan yang sedang berjalan. Kami tampilkan pesanan tersebut.","warning"),n(g.kode,t.npsn.replace(/\D/g,""))}return React.createElement(React.Fragment,null,React.createElement("div",{className:"card",style:{marginBottom:14}},React.createElement("div",{style:{fontWeight:900,color:"var(--p3)",fontSize:"1rem",marginBottom:6}},"Harga Paket Lengkap \u2014 per tahun pelajaran",a?" (TA "+a.ta_jual+")":""),React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:8}},["kecil","sedang","besar"].map(r=>React.createElement("div",{key:r,style:{border:"1.5px solid "+(s===r?"var(--p)":"var(--border)"),background:s===r?"#ecfdf5":"#fff",borderRadius:10,padding:"10px 12px"}},React.createElement("div",{style:{fontSize:".74rem",color:"var(--text2)",fontWeight:700}},UKURAN[r]),React.createElement("div",{style:{fontSize:"1.15rem",fontWeight:900,color:"var(--p3)"}},a?rupiah(a["harga_"+r]):"\u2026")))),React.createElement("div",{style:{fontSize:".74rem",color:"var(--text2)",marginTop:8,lineHeight:1.6}},"Paket Lengkap membuka: \u{1F4E4} Ekspor nilai ke RDM, \u{1F3AF} Pantauan TP, \u{1F4C8} Kepatuhan Guru & Piagam, \u{1F4E3} Pengingat Guru, Laporan Eksekutif, Grafik, Program & Laporan, Portofolio, serta Analisis Asesmen/Instrumen. ",React.createElement("b",null,"Paket Dasar tetap gratis."),a&&a.perkenalan_sampai&&React.createElement(React.Fragment,null," Semua fitur Lengkap gratis selama masa perkenalan sampai ",React.createElement("b",null,tglID(a.perkenalan_sampai)),"."))),React.createElement("form",{className:"card",onSubmit:u},React.createElement("div",{style:{fontWeight:900,color:"var(--p3)",fontSize:"1rem",marginBottom:12}},"\u{1F6D2} Formulir Pesanan"),React.createElement("div",{className:"grid2"},React.createElement("div",{className:"fg"},React.createElement("label",null,"NPSN madrasah *"),React.createElement("input",{value:t.npsn,onChange:r=>d("npsn",r.target.value.replace(/\D/g,"").slice(0,8)),inputMode:"numeric",placeholder:"8 digit",required:!0,"aria-label":"NPSN"})),React.createElement("div",{className:"fg"},React.createElement("label",null,"Jenjang *"),React.createElement("select",{value:t.jenjang,onChange:r=>d("jenjang",r.target.value),required:!0,"aria-label":"Jenjang"},React.createElement("option",{value:""},"\u2014 Pilih \u2014"),["RA","MI","MTs","MA","MAK"].map(r=>React.createElement("option",{key:r},r))))),React.createElement("div",{className:"fg"},React.createElement("label",null,"Nama madrasah *"),React.createElement("input",{value:t.nama,onChange:r=>d("nama",r.target.value),placeholder:"mis. MIN 8 Kota Banda Aceh",required:!0,"aria-label":"Nama madrasah"})),React.createElement("div",{className:"grid2"},React.createElement("div",{className:"fg"},React.createElement("label",null,"Kabupaten/Kota *"),React.createElement("input",{value:t.kabkota,onChange:r=>d("kabkota",r.target.value),required:!0,"aria-label":"Kabupaten/Kota"})),React.createElement("div",{className:"fg"},React.createElement("label",null,"Jumlah guru aktif *"),React.createElement("input",{type:"number",min:"1",max:"500",value:t.guru,onChange:r=>d("guru",r.target.value),required:!0,"aria-label":"Jumlah guru"}),s&&React.createElement("div",{style:{fontSize:".72rem",color:"var(--p)",fontWeight:700,marginTop:4}},"Ukuran ",UKURAN[s]," \xB7 ",rupiah(i)))),React.createElement("div",{className:"grid2"},React.createElement("div",{className:"fg"},React.createElement("label",null,"Nama pemesan *"),React.createElement("input",{value:t.pemesan,onChange:r=>d("pemesan",r.target.value),required:!0,"aria-label":"Nama pemesan"})),React.createElement("div",{className:"fg"},React.createElement("label",null,"Jabatan *"),React.createElement("select",{value:t.jabatan,onChange:r=>d("jabatan",r.target.value),"aria-label":"Jabatan"},["Operator","Kepala Madrasah","Bendahara","Wakil Kepala"].map(r=>React.createElement("option",{key:r},r))))),React.createElement("div",{className:"grid2"},React.createElement("div",{className:"fg"},React.createElement("label",null,"No. HP/WhatsApp *"),React.createElement("input",{value:t.hp,onChange:r=>d("hp",r.target.value),inputMode:"tel",placeholder:"08xxxxxxxxxx",required:!0,"aria-label":"No HP"})),React.createElement("div",{className:"fg"},React.createElement("label",null,"Email (opsional)"),React.createElement("input",{type:"email",value:t.email,onChange:r=>d("email",r.target.value),"aria-label":"Email"}))),React.createElement("button",{className:"btn btn-primary",type:"submit",disabled:p||!a},p?"\u23F3 Menyimpan\u2026":"Buat pesanan \u2192"),React.createElement("div",{style:{fontSize:".7rem",color:"var(--text3)",marginTop:8}},"Data pemesan hanya dipakai untuk keperluan langganan dan invoice.")))}function HalamanPesanan({kode:a,npsn:e,toast:n,onKeluar:o}){const[t,c]=useState(null),[p,m]=useState(""),[d,l]=useState(!1);async function s(){const{data:r,error:g}=await sb.rpc("supermad_pesanan_cek",{p_kode:a,p_npsn:e});if(g){m(g.message);return}if(r&&r.error){m(r.error);return}c(r),m("")}useEffect(()=>{s()},[a,e]);async function i(r){const g=r.target.files&&r.target.files[0];if(r.target.value="",!!g){l(!0);try{let b=g,y=(g.name.split(".").pop()||"jpg").toLowerCase(),k=g.type;if(/^image\//.test(g.type)&&g.size>1.5*1024*1024&&(b=await perkecilGambar(g,1800,"image/jpeg",.82),y="jpg",k="image/jpeg"),b.size>2*1024*1024)throw new Error("Berkas lebih dari 2 MB. Kirim foto/tangkapan layar yang lebih kecil.");if(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(k))throw new Error("Format harus JPG, PNG, WEBP, atau PDF.");const _="bukti/"+a+"/"+Date.now()+"."+y,N=await sb.storage.from("bukti-bayar").upload(_,b,{contentType:k,upsert:!1});if(N.error)throw new Error(N.error.message);const{data:v,error:S}=await sb.rpc("supermad_pesanan_bukti",{p_kode:a,p_npsn:e,p_path:_});if(S||v&&v.error)throw new Error(v&&v.error||S.message);n("\u2705 Bukti terkirim. Kami akan memverifikasi dan mengabari Anda."),await s()}catch(b){n("Gagal mengunggah: "+(b.message||b),"error")}l(!1)}}if(p)return React.createElement("div",{className:"card",style:{color:"#991b1b"}},"\u274C ",p,React.createElement("div",{style:{marginTop:10}},React.createElement("button",{className:"btn btn-outline btn-sm",onClick:o},"\u2190 Kembali")));if(!t)return React.createElement("div",{className:"card",style:{textAlign:"center",color:"var(--text3)"}},"\u23F3 Memuat pesanan\u2026");const u=["menunggu_bayar","menunggu_verifikasi","ditolak"].includes(t.status);return React.createElement(React.Fragment,null,React.createElement("div",{className:"card",style:{marginBottom:14}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}},React.createElement("div",{style:{flex:1,minWidth:220}},React.createElement("div",{style:{fontSize:".74rem",color:"var(--text2)"}},"Kode pesanan"),React.createElement("div",{className:"mono",style:{fontSize:"1.35rem",fontWeight:900,color:"var(--p3)"}},t.kode,React.createElement("button",{className:"btn btn-outline btn-sm",style:{marginLeft:8},onClick:()=>salin(t.kode,n)},"Salin")),React.createElement("div",{style:{fontSize:".78rem",color:"var(--text2)",marginTop:2}},t.nama_madrasah," \xB7 NPSN ",t.npsn," \xB7 TA ",t.ta)),React.createElement(Status,{s:t.status})),React.createElement("div",{style:{fontSize:".72rem",color:"var(--text3)",marginTop:8}},"Simpan kode pesanan dan NPSN untuk mengecek status kapan saja. Tautan langsung:"," ",React.createElement("a",{href:urlCek(t.kode,t.npsn),className:"mono",style:{color:"var(--p)"}},urlCek(t.kode,t.npsn)))),t.status!=="lunas"&&React.createElement("div",{className:"card",style:{marginBottom:14}},React.createElement("div",{style:{fontWeight:900,color:"var(--p3)",marginBottom:8}},"\u{1F4B3} Instruksi pembayaran"),React.createElement("div",{style:{fontSize:".84rem",lineHeight:1.8}},"Transfer ",React.createElement("b",null,"tepat")," sebesar:",React.createElement("div",{style:{fontSize:"1.8rem",fontWeight:900,color:"#b45309",letterSpacing:.5}},rupiah(t.total),React.createElement("button",{className:"btn btn-outline btn-sm",style:{marginLeft:8,verticalAlign:"middle"},onClick:()=>salin(String(t.total),n)},"Salin")),React.createElement("div",{style:{fontSize:".74rem",color:"var(--text2)"}},rupiah(t.harga)," (",UKURAN[t.ukuran],") + kode unik ",React.createElement("b",null,t.kode_unik),". Tiga digit terakhir membantu kami mengenali transfer Anda."),React.createElement("div",{style:{marginTop:10,padding:"10px 12px",background:"var(--surface2)",borderRadius:10}},t.bank&&t.bank.rekening?React.createElement(React.Fragment,null,React.createElement("div",null,"Bank ",React.createElement("b",null,t.bank.nama)),React.createElement("div",null,"No. rekening ",React.createElement("b",{className:"mono"},t.bank.rekening),React.createElement("button",{className:"btn btn-outline btn-sm",style:{marginLeft:8},onClick:()=>salin(t.bank.rekening,n)},"Salin")),React.createElement("div",null,"Atas nama ",React.createElement("b",null,t.bank.atas_nama))):React.createElement("i",{style:{color:"#991b1b"}},"Rekening tujuan belum diatur. Jangan melakukan transfer.")))),t.status==="ditolak"&&React.createElement("div",{className:"card",style:{marginBottom:14,background:"#fef2f2",borderColor:"#fca5a5",color:"#991b1b",fontSize:".84rem"}},"\u274C Bukti pembayaran sebelumnya belum dapat kami terima.",t.catatan_admin?React.createElement(React.Fragment,null," Catatan: ",React.createElement("b",null,t.catatan_admin)):null," Silakan unggah bukti yang benar."),t.status==="menunggu_verifikasi"&&React.createElement("div",{className:"card",style:{marginBottom:14,background:"#eff6ff",borderColor:"#93c5fd",color:"#1e3a8a",fontSize:".84rem",lineHeight:1.6}},"\u23F3 Bukti pembayaran sudah kami terima dan sedang diperiksa (biasanya 1\xD724 jam hari kerja). Muat ulang halaman ini untuk melihat status terbaru. Setelah disetujui, invoice dan token aktivasi muncul di halaman ini."),u&&React.createElement("div",{className:"card",style:{marginBottom:14}},React.createElement("div",{style:{fontWeight:900,color:"var(--p3)",marginBottom:6}},"\u{1F4E4} ",t.bukti_ada?"Ganti bukti pembayaran":"Unggah bukti pembayaran"),React.createElement("div",{style:{fontSize:".78rem",color:"var(--text2)",marginBottom:10}},"Foto/tangkapan layar struk atau bukti transfer (JPG, PNG, atau PDF, maks. 2 MB)."),React.createElement("label",{className:"btn btn-primary",style:{display:"inline-flex",margin:0,color:"#fff",fontSize:".88rem"}},d?"\u23F3 Mengunggah\u2026":"\u{1F4CE} Pilih berkas bukti",React.createElement("input",{type:"file",accept:"image/jpeg,image/png,image/webp,application/pdf",onChange:i,disabled:d,style:{display:"none"},"aria-label":"Berkas bukti"}))),t.status==="lunas"&&React.createElement(Lunas,{p:t,toast:n}),React.createElement("button",{className:"btn btn-outline btn-sm",onClick:o},"\u2190 Pesanan lain"))}function Lunas({p:a,toast:e}){return React.createElement(React.Fragment,null,React.createElement("div",{className:"card",style:{marginBottom:14,background:"#ecfdf5",borderColor:"#86efac"}},React.createElement("div",{style:{fontWeight:900,color:"#166534",fontSize:"1rem"}},"\u2705 Pembayaran diterima \u2014 terima kasih!"),React.createElement("div",{style:{fontSize:".8rem",color:"#166534",marginTop:6,lineHeight:1.7}},"Token aktivasi Paket Lengkap:",React.createElement("div",{className:"mono",style:{fontSize:"1.5rem",fontWeight:900,letterSpacing:2,color:"#065f46",margin:"4px 0"}},a.token,React.createElement("button",{className:"btn btn-outline btn-sm",style:{marginLeft:8,verticalAlign:"middle"},onClick:()=>salin(a.token,e)},"Salin")),a.token_dipakai_at?React.createElement("div",null,"Token sudah dipakai pada ",tglID(a.token_dipakai_at,!0),"."):React.createElement("div",null,"Masuk SUPERMAD sebagai ",React.createElement("b",null,"operator atau kepala madrasah")," \u2192 menu ",React.createElement("b",null,"\u{1F3E0} Beranda")," \u2192 kartu Paket \u2192 isi token \u2192 ",React.createElement("b",null,"Aktifkan"),"."),"Berlaku ",tglID(a.berlaku_mulai)," s.d. ",tglID(a.berlaku_sampai),".")),React.createElement("div",{style:{display:"flex",gap:8,marginBottom:10,flexWrap:"wrap"}},React.createElement("button",{className:"btn btn-primary",onClick:()=>window.print()},"\u{1F5A8}\uFE0F Cetak / Simpan PDF invoice")),React.createElement("div",{className:"cetak-area",style:{marginBottom:14}},React.createElement(Invoice,{p:a})))}function Invoice({p:a}){const e=a.penjual||{},n=qrDataUrl(urlVerifikasi(a.invoice_no),110);return React.createElement("div",{className:"invoice"},a.mode_uji&&React.createElement("div",{className:"tanda-uji"},"CONTOH \u2014 BELUM BERLAKU"),React.createElement("div",{className:"cap-lunas"},"LUNAS"),React.createElement("div",{style:{borderBottom:"3px solid #0f4238",paddingBottom:10,marginBottom:14,paddingRight:120}},React.createElement("div",{style:{fontSize:"17px",fontWeight:900,color:"#0f4238"}},e.nama_usaha),React.createElement("div",{style:{fontSize:"11.5px",color:"#444"}},e.alamat),React.createElement("div",{style:{fontSize:"11.5px",color:"#444"}},[e.npwp?"NPWP "+e.npwp:"",e.telepon?"Telp "+e.telepon:"",e.email].filter(Boolean).join(" \xB7 "))),React.createElement("div",{style:{display:"flex",justifyContent:"space-between",gap:16,flexWrap:"wrap"}},React.createElement("div",null,React.createElement("h1",null,"INVOICE / KUITANSI"),React.createElement("table",{style:{fontSize:"12px",marginTop:4}},React.createElement("tbody",null,React.createElement("tr",null,React.createElement("td",{style:{paddingRight:10}},"Nomor"),React.createElement("td",null,": ",React.createElement("b",null,a.invoice_no))),React.createElement("tr",null,React.createElement("td",null,"Tanggal"),React.createElement("td",null,": ",tglID(a.diputuskan_at))),React.createElement("tr",null,React.createElement("td",null,"Kode pesanan"),React.createElement("td",null,": ",a.kode))))),React.createElement("div",{style:{minWidth:240}},React.createElement("div",{style:{fontSize:"11px",color:"#666",fontWeight:700}},"DITERIMA DARI"),React.createElement("div",{style:{fontWeight:800}},a.nama_madrasah),React.createElement("div",null,"NPSN ",a.npsn,a.kabkota?" \xB7 "+a.kabkota:""),React.createElement("div",null,"u.p. ",a.pemesan_nama,a.pemesan_jabatan?" ("+a.pemesan_jabatan+")":""))),React.createElement("table",{className:"item"},React.createElement("thead",null,React.createElement("tr",null,React.createElement("th",{style:{width:30}},"No"),React.createElement("th",null,"Uraian"),React.createElement("th",{className:"kanan",style:{width:140}},"Jumlah"))),React.createElement("tbody",null,React.createElement("tr",null,React.createElement("td",null,"1"),React.createElement("td",null,"Langganan ",React.createElement("b",null,"Paket Lengkap SUPERMAD")," \u2014 Tahun Pelajaran ",a.ta,React.createElement("br",null),React.createElement("span",{style:{color:"#555"}},"Ukuran ",UKURAN[a.ukuran]," \xB7 ",a.jumlah_guru," guru \xB7 masa berlaku ",tglID(a.berlaku_mulai)," s.d. ",tglID(a.berlaku_sampai))),React.createElement("td",{className:"kanan"},rupiah(a.harga))),React.createElement("tr",null,React.createElement("td",null,"2"),React.createElement("td",null,"Kode unik pembayaran"),React.createElement("td",{className:"kanan"},rupiah(a.kode_unik))),React.createElement("tr",null,React.createElement("td",null),React.createElement("td",{className:"kanan"},React.createElement("b",null,"TOTAL DIBAYAR")),React.createElement("td",{className:"kanan"},React.createElement("b",null,rupiah(a.total)))))),React.createElement("div",{style:{fontStyle:"italic",marginBottom:10}},"Terbilang: ",React.createElement("b",null,terbilang(a.total))),React.createElement("div",{style:{border:"1.5px dashed #0f4238",borderRadius:8,padding:"8px 12px",marginBottom:16,display:"flex",gap:12,alignItems:"center",flexWrap:"wrap"}},React.createElement("div",{style:{flex:1,minWidth:200}},React.createElement("div",{style:{fontSize:"11px",color:"#555",fontWeight:700}},"TOKEN AKTIVASI PAKET LENGKAP"),React.createElement("div",{className:"mono",style:{fontSize:"18px",fontWeight:900,letterSpacing:2,color:"#0f4238"}},a.token),React.createElement("div",{style:{fontSize:"10.5px",color:"#555"}},"Masukkan di SUPERMAD: Beranda \u2192 kartu Paket \u2192 Token aktivasi. Satu token untuk satu madrasah (NPSN ",a.npsn,")."))),React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-end",gap:16,flexWrap:"wrap"}},React.createElement("div",{style:{display:"flex",gap:10,alignItems:"center"}},n&&React.createElement("img",{src:n,alt:"QR verifikasi",style:{width:96,height:96}}),React.createElement("div",{style:{fontSize:"10.5px",color:"#555",maxWidth:220}},"Pindai QR untuk memeriksa keaslian invoice ini.",React.createElement("br",null),e.catatan_invoice)),React.createElement("div",{style:{textAlign:"center",minWidth:220,position:"relative"}},React.createElement("div",null,tglID(a.diputuskan_at)),React.createElement("div",{style:{fontWeight:700}},e.jabatan_ttd),React.createElement("div",{style:{height:86,position:"relative",margin:"4px 0"}},e.stempel_gambar&&React.createElement("img",{src:e.stempel_gambar,alt:"Stempel",style:{position:"absolute",left:"50%",top:0,transform:"translateX(-85%)",height:86,opacity:.85}}),e.ttd_gambar&&React.createElement("img",{src:e.ttd_gambar,alt:"Tanda tangan",style:{position:"absolute",left:"50%",top:6,transform:"translateX(-40%)",height:74}})),React.createElement("div",{style:{fontWeight:800,textDecoration:"underline"}},e.penanda_tangan||"(nama penanda tangan)"))))}function FormCek({onCek:a}){const[e,n]=useState(""),[o,t]=useState("");return React.createElement("form",{className:"card",onSubmit:c=>{c.preventDefault(),a(e.trim().toUpperCase(),o.replace(/\D/g,""))}},React.createElement("div",{style:{fontWeight:900,color:"var(--p3)",marginBottom:10}},"\u{1F50E} Cek status pesanan, unggah bukti, atau unduh invoice"),React.createElement("div",{className:"grid2"},React.createElement("div",{className:"fg"},React.createElement("label",null,"Kode pesanan"),React.createElement("input",{value:e,onChange:c=>n(c.target.value),placeholder:"P261216-XXXXX",required:!0,"aria-label":"Kode pesanan"})),React.createElement("div",{className:"fg"},React.createElement("label",null,"NPSN"),React.createElement("input",{value:o,onChange:c=>t(c.target.value),inputMode:"numeric",required:!0,"aria-label":"NPSN cek"}))),React.createElement("button",{className:"btn btn-primary",type:"submit"},"Cek pesanan"))}function HalamanVerifikasi({no:a}){const[e,n]=useState(null);return useEffect(()=>{sb.rpc("supermad_invoice_verifikasi",{p_invoice_no:a}).then(({data:o,error:t})=>n(t?{sah:!1}:o))},[a]),e?e.sah?React.createElement("div",{className:"card verif-hasil",style:{textAlign:"center",borderColor:e.mode_uji?"#fca5a5":"#86efac",background:e.mode_uji?"#fef2f2":"#ecfdf5"}},React.createElement("div",{style:{fontSize:"2.4rem"}},e.mode_uji?"\u{1F9EA}":"\u2705"),React.createElement("div",{style:{fontWeight:900,color:e.mode_uji?"#991b1b":"#166534",fontSize:"1.05rem"}},e.mode_uji?"Invoice UJI COBA \u2014 bukan transaksi sah":"Invoice sah dan tercatat lunas"),React.createElement("table",{style:{margin:"12px auto 0",fontSize:".86rem",textAlign:"left"}},React.createElement("tbody",null,[["Nomor",e.invoice_no],["Madrasah",e.nama_madrasah+" (NPSN "+e.npsn+")"],["Tahun pelajaran",e.ta],["Total",rupiah(e.total)],["Tanggal lunas",tglID(e.tanggal)],["Berlaku s.d.",tglID(e.berlaku_sampai)],["Penerbit",e.nama_usaha]].map(([o,t])=>React.createElement("tr",{key:o},React.createElement("td",{style:{padding:"3px 12px 3px 0",color:"var(--text2)"}},o),React.createElement("td",null,React.createElement("b",null,t))))))):React.createElement("div",{className:"card verif-hasil",style:{textAlign:"center",borderColor:"#fca5a5",background:"#fef2f2"}},React.createElement("div",{style:{fontSize:"2.4rem"}},"\u26A0\uFE0F"),React.createElement("div",{style:{fontWeight:900,color:"#991b1b",fontSize:"1.05rem"}},"Invoice tidak ditemukan"),React.createElement("div",{style:{fontSize:".82rem",color:"#7f1d1d",marginTop:6}},"Nomor ",React.createElement("b",{className:"mono"},a)," tidak tercatat sebagai pembayaran lunas. Invoice ini kemungkinan tidak sah.")):React.createElement("div",{className:"card",style:{textAlign:"center"}},"\u23F3 Memeriksa invoice\u2026")}function PanelKasir({toast:a}){const[e,n]=useState(void 0),[o,t]=useState(null),[c,p]=useState(""),[m,d]=useState("");useEffect(()=>{sb.auth.getSession().then(({data:i})=>n(i.session||null));const{data:s}=sb.auth.onAuthStateChange((i,u)=>n(u||null));return()=>s.subscription.unsubscribe()},[]),useEffect(()=>{if(!e){t(null);return}sb.rpc("supermad_bayar_saya").then(({data:s})=>t(s&&s.admin?s:{admin:!1,email:e.user.email}))},[e]);async function l(s){s.preventDefault();const{error:i}=await sb.auth.signInWithPassword({email:c.trim(),password:m});i&&a("Gagal masuk: "+i.message,"error")}return e===void 0?React.createElement("div",{className:"card"},"\u23F3"):e?o?o.admin?React.createElement(Kasir,{email:o.email,toast:a}):React.createElement("div",{className:"card"},"\u26D4 Akun ",React.createElement("b",null,o.email)," tidak terdaftar sebagai pengelola pembayaran.",React.createElement("div",{style:{marginTop:10}},React.createElement("button",{className:"btn btn-outline btn-sm",onClick:()=>sb.auth.signOut()},"Keluar"))):React.createElement("div",{className:"card"},"\u23F3 Memeriksa hak akses\u2026"):React.createElement("form",{className:"card",onSubmit:l,style:{maxWidth:420,margin:"0 auto"}},React.createElement("div",{style:{fontWeight:900,color:"var(--p3)",marginBottom:10}},"\u{1F510} Masuk pengelola pembayaran"),React.createElement("div",{className:"fg"},React.createElement("label",null,"Email"),React.createElement("input",{type:"email",value:c,onChange:s=>p(s.target.value),required:!0,"aria-label":"Email kasir"})),React.createElement("div",{className:"fg"},React.createElement("label",null,"Kata sandi"),React.createElement("input",{type:"password",value:m,onChange:s=>d(s.target.value),required:!0,"aria-label":"Sandi kasir"})),React.createElement("button",{className:"btn btn-primary",type:"submit"},"Masuk"))}function Kasir({email:a,toast:e}){const[n,o]=useState("pesanan");return React.createElement(React.Fragment,null,React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}},React.createElement("div",{className:"tab",style:{flex:1,margin:"0 0 12px"}},React.createElement("button",{className:n==="pesanan"?"aktif":"",onClick:()=>o("pesanan")},"\u{1F4CB} Pesanan"),React.createElement("button",{className:n==="pengaturan"?"aktif":"",onClick:()=>o("pengaturan")},"\u2699\uFE0F Pengaturan penjual")),React.createElement("span",{style:{fontSize:".74rem",color:"var(--text2)"}},a),React.createElement("button",{className:"btn btn-outline btn-sm",onClick:()=>sb.auth.signOut()},"Keluar")),n==="pesanan"?React.createElement(DaftarPesanan,{toast:e}):React.createElement(Pengaturan,{toast:e}))}function DaftarPesanan({toast:a}){const[e,n]=useState(null),[o,t]=useState("menunggu_verifikasi"),[c,p]=useState(null);async function m(){const{data:i,error:u}=await sb.rpc("supermad_bayar_daftar");if(u){a("Gagal memuat: "+u.message,"error");return}n(i||[])}if(useEffect(()=>{m()},[]),!e)return React.createElement("div",{className:"card"},"\u23F3 Memuat pesanan\u2026");const d=i=>e.filter(u=>u.status===i).length,l=e.filter(i=>o==="semua"||i.status===o),s=e.filter(i=>i.status==="lunas"&&!i.mode_uji).reduce((i,u)=>i+u.total,0);return React.createElement(React.Fragment,null,React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:8,marginBottom:12}},[["menunggu_verifikasi","Perlu diverifikasi"],["menunggu_bayar","Belum bayar"],["ditolak","Ditolak"],["lunas","Lunas"],["semua","Semua"]].map(([i,u])=>React.createElement("button",{key:i,onClick:()=>t(i),className:"card",style:{textAlign:"left",padding:"10px 12px",cursor:"pointer",fontFamily:"inherit",border:"2px solid "+(o===i?"var(--p)":"var(--border)")}},React.createElement("div",{style:{fontSize:"1.3rem",fontWeight:900,color:"var(--p3)"}},i==="semua"?e.length:d(i)),React.createElement("div",{style:{fontSize:".72rem",color:"var(--text2)",fontWeight:700}},u)))),React.createElement("div",{style:{fontSize:".76rem",color:"var(--text2)",marginBottom:8}},"Total penerimaan (lunas, bukan uji): ",React.createElement("b",null,rupiah(s)),React.createElement("button",{className:"btn btn-outline btn-sm",style:{marginLeft:10},onClick:m},"\u{1F504} Muat ulang")),React.createElement("div",{className:"card",style:{padding:0,overflowX:"auto"}},React.createElement("table",{className:"daftar"},React.createElement("thead",null,React.createElement("tr",null,React.createElement("th",null,"Pesanan"),React.createElement("th",null,"Madrasah"),React.createElement("th",null,"Pemesan"),React.createElement("th",{style:{textAlign:"right"}},"Total"),React.createElement("th",null,"Status"),React.createElement("th",null))),React.createElement("tbody",null,!l.length&&React.createElement("tr",null,React.createElement("td",{colSpan:"6",style:{textAlign:"center",color:"var(--text3)",padding:20}},"Tidak ada pesanan.")),l.map(i=>React.createElement("tr",{key:i.kode},React.createElement("td",null,React.createElement("b",{className:"mono"},i.kode),React.createElement("div",{style:{color:"var(--text3)",fontSize:".7rem"}},tglID(i.dibuat_at,!0))),React.createElement("td",null,i.nama_madrasah,React.createElement("div",{style:{color:"var(--text3)",fontSize:".7rem"}},"NPSN ",i.npsn," \xB7 ",i.jenjang," \xB7 ",i.kabkota," \xB7 ",i.jumlah_guru," guru")),React.createElement("td",null,i.pemesan_nama,React.createElement("div",{style:{color:"var(--text3)",fontSize:".7rem"}},i.pemesan_jabatan," \xB7 ",i.pemesan_hp)),React.createElement("td",{style:{textAlign:"right"}},React.createElement("b",null,rupiah(i.total)),React.createElement("div",{style:{color:"var(--text3)",fontSize:".7rem"}},"kode unik ",i.kode_unik)),React.createElement("td",null,React.createElement(Status,{s:i.status}),i.invoice_no&&React.createElement("div",{className:"mono",style:{fontSize:".66rem",color:"var(--text3)",marginTop:3}},i.invoice_no)),React.createElement("td",null,React.createElement("button",{className:"btn btn-outline btn-sm",onClick:()=>p(i)},"Periksa"))))))),c&&React.createElement(PeriksaPesanan,{x:c,toast:a,onTutup:()=>p(null),onBerubah:()=>{p(null),m()}}))}function PeriksaPesanan({x:a,toast:e,onTutup:n,onBerubah:o}){const[t,c]=useState(null),[p,m]=useState(""),[d,l]=useState(!1);useEffect(()=>{a.bukti_path&&sb.storage.from("bukti-bayar").createSignedUrl(a.bukti_path,600).then(({data:u,error:r})=>c(r?"gagal":u.signedUrl))},[a.kode]);async function s(u){if(!u&&!p.trim()){e("Tulis alasan penolakan untuk madrasah.","warning");return}if(u&&!confirm("Setujui pembayaran "+a.kode+" sebesar "+rupiah(a.total)+`?
-
-Pastikan dana sudah masuk ke rekening (cek mutasi).`))return;l(!0);const{data:r,error:g}=await sb.rpc("supermad_bayar_putuskan",{p_kode:a.kode,p_setuju:u,p_catatan:p});if(l(!1),g||r&&r.error){e(r&&r.error||g.message,"error");return}e(u?"\u2705 Lunas. Invoice "+r.invoice_no+" & token terbit.":"Bukti ditolak; madrasah dapat mengunggah ulang."),o()}const i=/\.pdf$/i.test(a.bukti_path||"");return React.createElement("div",{onClick:n,style:{position:"fixed",inset:0,background:"rgba(15,23,42,.55)",zIndex:50,display:"flex",alignItems:"flex-start",justifyContent:"center",overflowY:"auto",padding:"30px 12px"}},React.createElement("div",{className:"card periksa-pesanan",onClick:u=>u.stopPropagation(),style:{width:"100%",maxWidth:720}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:10}},React.createElement("b",{className:"mono",style:{fontSize:"1.05rem",flex:1}},a.kode),React.createElement(Status,{s:a.status}),React.createElement("button",{className:"btn btn-outline btn-sm",onClick:n},"\u2715")),React.createElement("div",{style:{fontSize:".82rem",lineHeight:1.7,marginBottom:10}},React.createElement("b",null,a.nama_madrasah)," (NPSN ",a.npsn,") \xB7 ",a.pemesan_nama,", ",a.pemesan_jabatan," \xB7 ",a.pemesan_hp,a.pemesan_email?" \xB7 "+a.pemesan_email:"",React.createElement("br",null),"Tagihan ",React.createElement("b",{style:{fontSize:"1.05rem",color:"#b45309"}},rupiah(a.total))," \u2014 cocokkan dengan mutasi rekening (perhatikan 3 digit kode unik ",React.createElement("b",null,a.kode_unik),")."),React.createElement("div",{style:{border:"1px solid var(--border)",borderRadius:10,padding:8,marginBottom:12,textAlign:"center",background:"var(--surface2)",minHeight:80}},a.bukti_path?t==="gagal"?React.createElement("span",{style:{color:"#991b1b",fontSize:".8rem"}},"Bukti tidak dapat dibuka (periksa bucket bukti-bayar)."):t?i?React.createElement("a",{href:t,target:"_blank",rel:"noopener",className:"btn btn-outline btn-sm"},"\u{1F4C4} Buka PDF bukti"):React.createElement("a",{href:t,target:"_blank",rel:"noopener"},React.createElement("img",{src:t,alt:"Bukti bayar",style:{maxWidth:"100%",maxHeight:420,borderRadius:6}})):"\u23F3":React.createElement("span",{style:{color:"var(--text3)",fontSize:".8rem"}},"Belum ada bukti diunggah.")),a.status!=="lunas"?React.createElement(React.Fragment,null,React.createElement("div",{className:"fg"},React.createElement("label",null,"Catatan (wajib bila menolak)"),React.createElement("input",{value:p,onChange:u=>m(u.target.value),placeholder:"mis. Nominal tidak sesuai / bukti tidak terbaca","aria-label":"Catatan kasir"})),React.createElement("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},React.createElement("button",{className:"btn btn-primary",disabled:d,onClick:()=>s(!0)},"\u2705 Setujui \u2014 terbitkan invoice & token"),React.createElement("button",{className:"btn btn-merah",disabled:d,onClick:()=>s(!1)},"\u2715 Tolak bukti"))):React.createElement("div",{style:{fontSize:".8rem",lineHeight:1.7}},"Invoice ",React.createElement("b",{className:"mono"},a.invoice_no)," \xB7 token ",React.createElement("b",{className:"mono"},a.token),a.token_dipakai_at?" \xB7 dipakai "+tglID(a.token_dipakai_at,!0):" \xB7 belum dipakai",React.createElement("div",{style:{marginTop:6}},React.createElement("a",{className:"btn btn-outline btn-sm",href:urlCek(a.kode,a.npsn),target:"_blank",rel:"noopener"},"Lihat invoice")))))}function Pengaturan({toast:a}){const[e,n]=useState(null),[o,t]=useState(!1);if(useEffect(()=>{sb.rpc("supermad_bayar_pengaturan").then(({data:l,error:s})=>s?a(s.message,"error"):n(l))},[]),!e)return React.createElement("div",{className:"card"},"\u23F3");const c=(l,s)=>n(i=>h(f({},i),{[l]:s}));async function p(l,s){const i=s.target.files&&s.target.files[0];if(s.target.value="",!!i)try{const u=await perkecilGambar(i,500,"image/png");if(u.length>4e5)throw new Error("Gambar masih terlalu besar; pakai gambar yang lebih kecil.");c(l,u)}catch(u){a(u.message,"error")}}async function m(l){l.preventDefault(),t(!0);const s=f({},e);delete s.id,delete s.diubah_at,["harga_kecil","harga_sedang","harga_besar"].forEach(r=>{s[r]=parseInt(s[r])||0}),s.ttd_gambar=e.ttd_gambar||"",s.stempel_gambar=e.stempel_gambar||"";const{data:i,error:u}=await sb.rpc("supermad_bayar_pengaturan_simpan",{p:s});if(t(!1),u||i&&i.error){a(i&&i.error||u.message,"error");return}a("\u2705 Pengaturan tersimpan.")}const d=(l,s,i,u)=>React.createElement("div",{className:"fg"},React.createElement("label",null,s),React.createElement("input",{type:u||"text",value:e[l]==null?"":e[l],onChange:r=>c(l,r.target.value),placeholder:i||"","aria-label":s}));return React.createElement("form",{className:"card pengaturan-toko",onSubmit:m},React.createElement("div",{style:{padding:"10px 12px",borderRadius:10,marginBottom:14,background:e.mode_uji?"#fef2f2":"#ecfdf5",border:"1.5px solid "+(e.mode_uji?"#fca5a5":"#86efac")}},React.createElement("label",{style:{display:"flex",alignItems:"center",gap:8,margin:0,fontSize:".84rem",color:e.mode_uji?"#991b1b":"#166534"}},React.createElement("input",{type:"checkbox",checked:!!e.mode_uji,onChange:l=>c("mode_uji",l.target.checked),style:{width:"auto"},"aria-label":"Mode uji"}),e.mode_uji?'\u{1F9EA} Mode uji AKTIF \u2014 invoice bertanda "CONTOH \u2014 BELUM BERLAKU"':"\u2705 Mode resmi \u2014 invoice berlaku sebagai bukti transaksi"),React.createElement("div",{style:{fontSize:".72rem",color:"var(--text2)",marginTop:4}},"Matikan mode uji hanya setelah badan usaha, NPWP, rekening resmi, dan penanda tangan terisi.")),React.createElement("div",{style:{fontWeight:800,color:"var(--p3)",marginBottom:8}},"Identitas penjual (badan usaha)"),d("nama_usaha","Nama badan usaha","mis. CV \u2026"),d("alamat","Alamat"),React.createElement("div",{className:"grid2"},d("npwp","NPWP badan usaha"),d("telepon","Telepon/WhatsApp layanan")),d("email","Email layanan","","email"),React.createElement("div",{style:{fontWeight:800,color:"var(--p3)",margin:"8px 0"}},"Rekening penerimaan (atas nama badan usaha)"),React.createElement("div",{className:"grid2"},d("bank_nama","Nama bank","mis. Bank Syariah Indonesia"),d("bank_rekening","Nomor rekening")),d("bank_atas_nama","Atas nama"),React.createElement("div",{style:{fontWeight:800,color:"var(--p3)",margin:"8px 0"}},"Harga & periode"),React.createElement("div",{className:"grid2"},d("harga_kecil","Harga Kecil (\u226415 guru)","","number"),d("harga_sedang","Harga Sedang (16\u201335 guru)","","number")),React.createElement("div",{className:"grid2"},d("harga_besar","Harga Besar (>35 guru)","","number"),d("ta_jual","Tahun pelajaran yang dijual","2027/2028")),React.createElement("div",{className:"grid2"},d("perkenalan_sampai","Masa perkenalan gratis sampai","","date"),d("catatan_invoice","Catatan pada invoice")),React.createElement("div",{style:{fontWeight:800,color:"var(--p3)",margin:"8px 0"}},"Penanda tangan invoice"),React.createElement("div",{className:"grid2"},d("penanda_tangan","Nama penanda tangan"),d("jabatan_ttd","Jabatan")),React.createElement("div",{className:"grid2"},[["ttd_gambar","Gambar tanda tangan (PNG latar transparan)"],["stempel_gambar","Gambar stempel badan usaha (PNG)"]].map(([l,s])=>React.createElement("div",{className:"fg",key:l},React.createElement("label",null,s),React.createElement("div",{style:{display:"flex",gap:8,alignItems:"center"}},React.createElement("div",{style:{width:110,height:70,border:"1px dashed var(--border)",borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center",background:"#fff"}},e[l]?React.createElement("img",{src:e[l],alt:s,style:{maxWidth:104,maxHeight:64}}):React.createElement("span",{style:{fontSize:".7rem",color:"var(--text3)"}},"belum ada")),React.createElement("label",{className:"btn btn-outline btn-sm",style:{margin:0}},"Pilih",React.createElement("input",{type:"file",accept:"image/png,image/jpeg",onChange:i=>p(l,i),style:{display:"none"}})),e[l]&&React.createElement("button",{type:"button",className:"btn btn-merah btn-sm",onClick:()=>c(l,"")},"Hapus"))))),React.createElement("button",{className:"btn btn-primary",type:"submit",disabled:o},o?"\u23F3 Menyimpan\u2026":"\u{1F4BE} Simpan pengaturan"))}function App(){const a=new URLSearchParams(location.search),[e,n]=useState(null),[o,t]=useState(""),[c,p]=useState(null),[m,d]=useState(location.hash==="#kasir"?"kasir":a.get("v")?"verifikasi":a.get("kode")?"pesanan":"pesan"),[l,s]=useState({kode:a.get("kode")||"",npsn:a.get("npsn")||""}),i=(r,g)=>{p({m:r,jenis:g}),clearTimeout(window.__tt),window.__tt=setTimeout(()=>p(null),4500)};useEffect(()=>{sb.rpc("supermad_toko_info").then(({data:g,error:b})=>b?t(b.message):n(g));const r=()=>d(location.hash==="#kasir"?"kasir":"pesan");return window.addEventListener("hashchange",r),()=>window.removeEventListener("hashchange",r)},[]);function u(r,g){s({kode:r,npsn:g}),d("pesanan"),history.replaceState(null,"","?kode="+encodeURIComponent(r)+"&npsn="+encodeURIComponent(g)),window.scrollTo(0,0)}return React.createElement(React.Fragment,null,React.createElement(Kepala,{toko:e}),React.createElement("div",{className:"wadah"},o&&React.createElement("div",{className:"card",style:{margin:"14px 0",color:"#991b1b"}},"\u274C Layanan pemesanan belum siap: ",o),m!=="kasir"&&m!=="verifikasi"&&React.createElement(BannerUji,{toko:e}),m!=="kasir"&&m!=="verifikasi"&&React.createElement("div",{className:"tab"},React.createElement("button",{className:m==="pesan"?"aktif":"",onClick:()=>d("pesan")},"\u{1F6D2} Pesan baru"),React.createElement("button",{className:m==="cek"||m==="pesanan"?"aktif":"",onClick:()=>d("cek")},"\u{1F50E} Cek pesanan")),m==="pesan"&&React.createElement(FormPesan,{toko:e,toast:i,onSelesai:u}),m==="cek"&&React.createElement(FormCek,{onCek:u}),m==="pesanan"&&React.createElement(HalamanPesanan,{kode:l.kode,npsn:l.npsn,toast:i,onKeluar:()=>d("cek")}),m==="verifikasi"&&React.createElement("div",{style:{marginTop:16}},React.createElement(HalamanVerifikasi,{no:a.get("v")})),m==="kasir"&&React.createElement("div",{style:{marginTop:16}},React.createElement(PanelKasir,{toast:i})),React.createElement("div",{style:{textAlign:"center",fontSize:".68rem",color:"var(--text3)",marginTop:28}},"SUPERMAD \xB7 halaman pemesanan \xB7 v",VERSI,m!=="kasir"&&React.createElement(React.Fragment,null," \xB7 ",React.createElement("a",{href:"#kasir",style:{color:"var(--text3)"}},"pengelola")))),c&&React.createElement("div",{className:"toast",style:{background:c.jenis==="error"?"#fef2f2":c.jenis==="warning"?"#fffbeb":"#ecfdf5",color:c.jenis==="error"?"#991b1b":c.jenis==="warning"?"#92400e":"#166534",border:"1px solid currentColor"}},c.m))}ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App,null));
+"use strict";
+const SUPA_URL = 'https://tniozbaqrsukkxecwidc.supabase.co';
+const SUPA_KEY = 'sb_publishable_ePzLJn5SqfTCgxUNh1qOMg_oJZwpXpd';
+const VERSI = '2026.12.17-0939';
+// Sesi login pengelola disimpan terpisah dari aplikasi SUPERMAD
+const sb = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { storageKey: 'supermad-kasir-auth', persistSession: true } });
+const { useState, useEffect } = React;
+// ── Pembantu ─────────────────────────────────────────────────
+const rupiah = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+const tglID = (iso, jam) => {
+    if (!iso)
+        return '—';
+    const d = new Date(String(iso).length <= 10 ? iso + 'T00:00:00' : iso);
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) +
+        (jam ? ' ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '');
+};
+const UKURAN = { kecil: 'Kecil (≤ 15 guru)', sedang: 'Sedang (16–35 guru)', besar: 'Besar (> 35 guru)' };
+const ukuranDari = g => g <= 15 ? 'kecil' : g <= 35 ? 'sedang' : 'besar';
+const STATUS = {
+    menunggu_bayar: ['Menunggu pembayaran', '#92400e', '#fffbeb'],
+    menunggu_verifikasi: ['Menunggu verifikasi', '#1d4ed8', '#eff6ff'],
+    lunas: ['Lunas', '#166534', '#dcfce7'],
+    ditolak: ['Bukti ditolak', '#991b1b', '#fef2f2'],
+    batal: ['Batal', '#475569', '#f1f5f9'],
+};
+const Status = ({ s }) => { const x = STATUS[s] || [s, '#334155', '#f1f5f9']; return React.createElement("span", { className: "status", style: { color: x[1], background: x[2] } }, x[0]); };
+function terbilang(n) {
+    n = Math.floor(Number(n) || 0);
+    const sat = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+    const f = x => x < 12 ? sat[x] : x < 20 ? f(x - 10) + ' belas' : x < 100 ? f(Math.floor(x / 10)) + ' puluh ' + f(x % 10)
+        : x < 200 ? 'seratus ' + f(x - 100) : x < 1000 ? f(Math.floor(x / 100)) + ' ratus ' + f(x % 100)
+            : x < 2000 ? 'seribu ' + f(x - 1000) : x < 1e6 ? f(Math.floor(x / 1000)) + ' ribu ' + f(x % 1000)
+                : x < 1e9 ? f(Math.floor(x / 1e6)) + ' juta ' + f(x % 1e6) : f(Math.floor(x / 1e9)) + ' miliar ' + f(x % 1e9);
+    const t = f(n).replace(/\s+/g, ' ').trim();
+    return t ? t.charAt(0).toUpperCase() + t.slice(1) + ' rupiah' : 'Nol rupiah';
+}
+function salin(teks, toast) {
+    const ok = () => toast('📋 Disalin: ' + teks);
+    if (navigator.clipboard && window.isSecureContext)
+        navigator.clipboard.writeText(teks).then(ok).catch(() => toast('Salin manual: ' + teks, 'warning'));
+    else {
+        const t = document.createElement('textarea');
+        t.value = teks;
+        document.body.appendChild(t);
+        t.select();
+        try {
+            document.execCommand('copy');
+            ok();
+        }
+        catch (e) {
+            toast('Salin manual: ' + teks, 'warning');
+        }
+        t.remove();
+    }
+}
+function qrDataUrl(teks, ukuran) {
+    if (typeof QRCode === 'undefined')
+        return null;
+    const div = document.createElement('div');
+    new QRCode(div, { text: teks, width: ukuran || 110, height: ukuran || 110, correctLevel: QRCode.CorrectLevel.M });
+    const c = div.querySelector('canvas');
+    return c ? c.toDataURL('image/png') : (div.querySelector('img') || {}).src || null;
+}
+// Perkecil gambar (bukti bayar / tanda tangan / stempel) sebelum diunggah
+function perkecilGambar(file, maksSisi, jenis, kualitas) {
+    return new Promise((ok, gagal) => {
+        const fr = new FileReader();
+        fr.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+                const r = Math.min(1, maksSisi / Math.max(img.width, img.height));
+                const c = document.createElement('canvas');
+                c.width = Math.round(img.width * r);
+                c.height = Math.round(img.height * r);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                if (jenis === 'image/png')
+                    ok(c.toDataURL('image/png'));
+                else
+                    c.toBlob(b => b ? ok(b) : gagal(new Error('Gagal memproses gambar')), 'image/jpeg', kualitas || 0.85);
+            };
+            img.onerror = () => gagal(new Error('Berkas bukan gambar yang valid'));
+            img.src = fr.result;
+        };
+        fr.onerror = () => gagal(new Error('Gagal membaca berkas'));
+        fr.readAsDataURL(file);
+    });
+}
+const urlVerifikasi = no => location.origin + location.pathname + '?v=' + encodeURIComponent(no);
+const urlCek = (kode, npsn) => location.origin + location.pathname + '?kode=' + encodeURIComponent(kode) + '&npsn=' + encodeURIComponent(npsn);
+// ── Kepala halaman ───────────────────────────────────────────
+function Kepala({ toko }) {
+    return (React.createElement("div", { className: "kepala" },
+        React.createElement("div", { className: "wadah" },
+            React.createElement("div", { style: { width: 42, height: 42, borderRadius: 11, background: 'var(--g)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.3rem' } }, "\uD83D\uDCCB"),
+            React.createElement("div", { style: { flex: 1, minWidth: 0 } },
+                React.createElement("div", { style: { fontWeight: 900, fontSize: '1.05rem' } }, "SUPERMAD \u00B7 Paket Lengkap"),
+                React.createElement("div", { style: { fontSize: '.72rem', opacity: .75 } },
+                    "Pemesanan langganan madrasah",
+                    toko && toko.nama_usaha ? ' · ' + toko.nama_usaha : '')),
+            React.createElement("a", { href: "./", style: { color: '#fde68a', fontSize: '.78rem', fontWeight: 700, textDecoration: 'none' } }, "\u2190 Ke SUPERMAD"))));
+}
+function BannerUji({ toko }) {
+    if (!toko || !toko.mode_uji)
+        return null;
+    return (React.createElement("div", { style: { background: '#fef2f2', border: '1.5px solid #fca5a5', color: '#991b1b', borderRadius: 10, padding: '10px 14px', fontSize: '.8rem', margin: '14px 0', lineHeight: 1.6 } },
+        "\uD83E\uDDEA ",
+        React.createElement("b", null, "MODE UJI COBA."),
+        " Halaman ini hanya terbuka untuk pengelola dan belum melayani pembayaran sungguhan. Invoice yang terbit bertanda ",
+        React.createElement("b", null, " \"CONTOH \u2014 BELUM BERLAKU\""),
+        " dan bukan bukti transaksi sah. Jangan melakukan transfer."));
+}
+// ── Formulir pesanan ─────────────────────────────────────────
+function FormPesan({ toko, toast, onSelesai }) {
+    const q = new URLSearchParams(location.search);
+    const [f, setF] = useState({ npsn: q.get('npsn') || '', nama: q.get('nama') || '', jenjang: q.get('jenjang') || '', kabkota: q.get('kabkota') || '',
+        guru: q.get('guru') || '', pemesan: '', jabatan: 'Operator', hp: '', email: '' });
+    const [kirim, setKirim] = useState(false);
+    const ubah = (k, v) => setF(x => ({ ...x, [k]: v }));
+    const g = parseInt(f.guru) || 0, uk = g ? ukuranDari(g) : null;
+    const harga = uk && toko ? toko['harga_' + uk] : null;
+    async function simpan(e) {
+        e.preventDefault();
+        setKirim(true);
+        const { data, error } = await sb.rpc('supermad_pesanan_buat', { p_npsn: f.npsn, p_nama_madrasah: f.nama, p_jenjang: f.jenjang, p_kabkota: f.kabkota,
+            p_jumlah_guru: g, p_pemesan_nama: f.pemesan, p_pemesan_jabatan: f.jabatan, p_pemesan_hp: f.hp, p_pemesan_email: f.email });
+        setKirim(false);
+        if (error || (data && data.error)) {
+            toast((data && data.error) || 'Gagal: ' + error.message, 'error');
+            return;
+        }
+        if (data.lama)
+            toast('Madrasah ini sudah punya pesanan yang sedang berjalan. Kami tampilkan pesanan tersebut.', 'warning');
+        onSelesai(data.kode, f.npsn.replace(/\D/g, ''));
+    }
+    return (React.createElement(React.Fragment, null,
+        React.createElement("div", { className: "card", style: { marginBottom: 14 } },
+            React.createElement("div", { style: { fontWeight: 900, color: 'var(--p3)', fontSize: '1rem', marginBottom: 6 } },
+                "Harga Paket Lengkap \u2014 per tahun pelajaran",
+                toko ? ' (TA ' + toko.ta_jual + ')' : ''),
+            React.createElement("div", { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: 8 } }, ['kecil', 'sedang', 'besar'].map(k => (React.createElement("div", { key: k, style: { border: '1.5px solid ' + (uk === k ? 'var(--p)' : 'var(--border)'), background: uk === k ? '#ecfdf5' : '#fff', borderRadius: 10, padding: '10px 12px' } },
+                React.createElement("div", { style: { fontSize: '.74rem', color: 'var(--text2)', fontWeight: 700 } }, UKURAN[k]),
+                React.createElement("div", { style: { fontSize: '1.15rem', fontWeight: 900, color: 'var(--p3)' } }, toko ? rupiah(toko['harga_' + k]) : '…'))))),
+            React.createElement("div", { style: { fontSize: '.74rem', color: 'var(--text2)', marginTop: 8, lineHeight: 1.6 } },
+                "Paket Lengkap membuka: \uD83D\uDCE4 Ekspor nilai ke RDM, \uD83C\uDFAF Pantauan TP, \uD83D\uDCC8 Kepatuhan Guru & Piagam, \uD83D\uDCE3 Pengingat Guru, Laporan Eksekutif, Grafik, Program & Laporan, Portofolio, serta Analisis Asesmen/Instrumen. ",
+                React.createElement("b", null, "Paket Dasar tetap gratis."),
+                toko && toko.perkenalan_sampai && React.createElement(React.Fragment, null,
+                    " Semua fitur Lengkap gratis selama masa perkenalan sampai ",
+                    React.createElement("b", null, tglID(toko.perkenalan_sampai)),
+                    "."))),
+        React.createElement("form", { className: "card", onSubmit: simpan },
+            React.createElement("div", { style: { fontWeight: 900, color: 'var(--p3)', fontSize: '1rem', marginBottom: 12 } }, "\uD83D\uDED2 Formulir Pesanan"),
+            React.createElement("div", { className: "grid2" },
+                React.createElement("div", { className: "fg" },
+                    React.createElement("label", null, "NPSN madrasah *"),
+                    React.createElement("input", { value: f.npsn, onChange: e => ubah('npsn', e.target.value.replace(/\D/g, '').slice(0, 8)), inputMode: "numeric", placeholder: "8 digit", required: true, "aria-label": "NPSN" })),
+                React.createElement("div", { className: "fg" },
+                    React.createElement("label", null, "Jenjang *"),
+                    React.createElement("select", { value: f.jenjang, onChange: e => ubah('jenjang', e.target.value), required: true, "aria-label": "Jenjang" },
+                        React.createElement("option", { value: "" }, "\u2014 Pilih \u2014"),
+                        ['RA', 'MI', 'MTs', 'MA', 'MAK'].map(j => React.createElement("option", { key: j }, j))))),
+            React.createElement("div", { className: "fg" },
+                React.createElement("label", null, "Nama madrasah *"),
+                React.createElement("input", { value: f.nama, onChange: e => ubah('nama', e.target.value), placeholder: "mis. MIN 8 Kota Banda Aceh", required: true, "aria-label": "Nama madrasah" })),
+            React.createElement("div", { className: "grid2" },
+                React.createElement("div", { className: "fg" },
+                    React.createElement("label", null, "Kabupaten/Kota *"),
+                    React.createElement("input", { value: f.kabkota, onChange: e => ubah('kabkota', e.target.value), required: true, "aria-label": "Kabupaten/Kota" })),
+                React.createElement("div", { className: "fg" },
+                    React.createElement("label", null, "Jumlah guru aktif *"),
+                    React.createElement("input", { type: "number", min: "1", max: "500", value: f.guru, onChange: e => ubah('guru', e.target.value), required: true, "aria-label": "Jumlah guru" }),
+                    uk && React.createElement("div", { style: { fontSize: '.72rem', color: 'var(--p)', fontWeight: 700, marginTop: 4 } },
+                        "Ukuran ",
+                        UKURAN[uk],
+                        " \u00B7 ",
+                        rupiah(harga)))),
+            React.createElement("div", { className: "grid2" },
+                React.createElement("div", { className: "fg" },
+                    React.createElement("label", null, "Nama pemesan *"),
+                    React.createElement("input", { value: f.pemesan, onChange: e => ubah('pemesan', e.target.value), required: true, "aria-label": "Nama pemesan" })),
+                React.createElement("div", { className: "fg" },
+                    React.createElement("label", null, "Jabatan *"),
+                    React.createElement("select", { value: f.jabatan, onChange: e => ubah('jabatan', e.target.value), "aria-label": "Jabatan" }, ['Operator', 'Kepala Madrasah', 'Bendahara', 'Wakil Kepala'].map(j => React.createElement("option", { key: j }, j))))),
+            React.createElement("div", { className: "grid2" },
+                React.createElement("div", { className: "fg" },
+                    React.createElement("label", null, "No. HP/WhatsApp *"),
+                    React.createElement("input", { value: f.hp, onChange: e => ubah('hp', e.target.value), inputMode: "tel", placeholder: "08xxxxxxxxxx", required: true, "aria-label": "No HP" })),
+                React.createElement("div", { className: "fg" },
+                    React.createElement("label", null, "Email (opsional)"),
+                    React.createElement("input", { type: "email", value: f.email, onChange: e => ubah('email', e.target.value), "aria-label": "Email" }))),
+            React.createElement("button", { className: "btn btn-primary", type: "submit", disabled: kirim || !toko }, kirim ? '⏳ Menyimpan…' : 'Buat pesanan →'),
+            React.createElement("div", { style: { fontSize: '.7rem', color: 'var(--text3)', marginTop: 8 } }, "Data pemesan hanya dipakai untuk keperluan langganan dan invoice."))));
+}
+// ── Halaman status pesanan (bayar, unggah bukti, invoice) ────
+function HalamanPesanan({ kode, npsn, toast, onKeluar }) {
+    const [p, setP] = useState(null);
+    const [galat, setGalat] = useState('');
+    const [unggah, setUnggah] = useState(false);
+    async function muat() {
+        const { data, error } = await sb.rpc('supermad_pesanan_cek', { p_kode: kode, p_npsn: npsn });
+        if (error) {
+            setGalat(error.message);
+            return;
+        }
+        if (data && data.error) {
+            setGalat(data.error);
+            return;
+        }
+        setP(data);
+        setGalat('');
+    }
+    useEffect(() => { muat(); }, [kode, npsn]);
+    async function kirimBukti(e) {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file)
+            return;
+        setUnggah(true);
+        try {
+            let isi = file, ext = (file.name.split('.').pop() || 'jpg').toLowerCase(), tipe = file.type;
+            if (/^image\//.test(file.type) && file.size > 1.5 * 1024 * 1024) {
+                isi = await perkecilGambar(file, 1800, 'image/jpeg', 0.82);
+                ext = 'jpg';
+                tipe = 'image/jpeg';
+            }
+            if (isi.size > 2 * 1024 * 1024)
+                throw new Error('Berkas lebih dari 2 MB. Kirim foto/tangkapan layar yang lebih kecil.');
+            if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(tipe))
+                throw new Error('Format harus JPG, PNG, WEBP, atau PDF.');
+            const path = 'bukti/' + kode + '/' + Date.now() + '.' + ext;
+            const up = await sb.storage.from('bukti-bayar').upload(path, isi, { contentType: tipe, upsert: false });
+            if (up.error)
+                throw new Error(up.error.message);
+            const { data, error } = await sb.rpc('supermad_pesanan_bukti', { p_kode: kode, p_npsn: npsn, p_path: path });
+            if (error || (data && data.error))
+                throw new Error((data && data.error) || error.message);
+            toast('✅ Bukti terkirim. Kami akan memverifikasi dan mengabari Anda.');
+            await muat();
+        }
+        catch (err) {
+            toast('Gagal mengunggah: ' + (err.message || err), 'error');
+        }
+        setUnggah(false);
+    }
+    if (galat)
+        return (React.createElement("div", { className: "card", style: { color: '#991b1b' } },
+            "\u274C ",
+            galat,
+            React.createElement("div", { style: { marginTop: 10 } },
+                React.createElement("button", { className: "btn btn-outline btn-sm", onClick: onKeluar }, "\u2190 Kembali"))));
+    if (!p)
+        return React.createElement("div", { className: "card", style: { textAlign: 'center', color: 'var(--text3)' } }, "\u23F3 Memuat pesanan\u2026");
+    const bisaUnggah = ['menunggu_bayar', 'menunggu_verifikasi', 'ditolak'].includes(p.status);
+    return (React.createElement(React.Fragment, null,
+        React.createElement("div", { className: "card", style: { marginBottom: 14 } },
+            React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
+                React.createElement("div", { style: { flex: 1, minWidth: 220 } },
+                    React.createElement("div", { style: { fontSize: '.74rem', color: 'var(--text2)' } }, "Kode pesanan"),
+                    React.createElement("div", { className: "mono", style: { fontSize: '1.35rem', fontWeight: 900, color: 'var(--p3)' } },
+                        p.kode,
+                        React.createElement("button", { className: "btn btn-outline btn-sm", style: { marginLeft: 8 }, onClick: () => salin(p.kode, toast) }, "Salin")),
+                    React.createElement("div", { style: { fontSize: '.78rem', color: 'var(--text2)', marginTop: 2 } },
+                        p.nama_madrasah,
+                        " \u00B7 NPSN ",
+                        p.npsn,
+                        " \u00B7 TA ",
+                        p.ta)),
+                React.createElement(Status, { s: p.status })),
+            React.createElement("div", { style: { fontSize: '.72rem', color: 'var(--text3)', marginTop: 8 } },
+                "Simpan kode pesanan dan NPSN untuk mengecek status kapan saja. Tautan langsung:",
+                ' ',
+                React.createElement("a", { href: urlCek(p.kode, p.npsn), className: "mono", style: { color: 'var(--p)' } }, urlCek(p.kode, p.npsn)))),
+        p.status !== 'lunas' && (React.createElement("div", { className: "card", style: { marginBottom: 14 } },
+            React.createElement("div", { style: { fontWeight: 900, color: 'var(--p3)', marginBottom: 8 } }, "\uD83D\uDCB3 Instruksi pembayaran"),
+            React.createElement("div", { style: { fontSize: '.84rem', lineHeight: 1.8 } },
+                "Transfer ",
+                React.createElement("b", null, "tepat"),
+                " sebesar:",
+                React.createElement("div", { style: { fontSize: '1.8rem', fontWeight: 900, color: '#b45309', letterSpacing: .5 } },
+                    rupiah(p.total),
+                    React.createElement("button", { className: "btn btn-outline btn-sm", style: { marginLeft: 8, verticalAlign: 'middle' }, onClick: () => salin(String(p.total), toast) }, "Salin")),
+                React.createElement("div", { style: { fontSize: '.74rem', color: 'var(--text2)' } },
+                    rupiah(p.harga),
+                    " (",
+                    UKURAN[p.ukuran],
+                    ") + kode unik ",
+                    React.createElement("b", null, p.kode_unik),
+                    ". Tiga digit terakhir membantu kami mengenali transfer Anda."),
+                React.createElement("div", { style: { marginTop: 10, padding: '10px 12px', background: 'var(--surface2)', borderRadius: 10 } }, p.bank && p.bank.rekening ? (React.createElement(React.Fragment, null,
+                    React.createElement("div", null,
+                        "Bank ",
+                        React.createElement("b", null, p.bank.nama)),
+                    React.createElement("div", null,
+                        "No. rekening ",
+                        React.createElement("b", { className: "mono" }, p.bank.rekening),
+                        React.createElement("button", { className: "btn btn-outline btn-sm", style: { marginLeft: 8 }, onClick: () => salin(p.bank.rekening, toast) }, "Salin")),
+                    React.createElement("div", null,
+                        "Atas nama ",
+                        React.createElement("b", null, p.bank.atas_nama)))) : React.createElement("i", { style: { color: '#991b1b' } }, "Rekening tujuan belum diatur. Jangan melakukan transfer."))))),
+        p.status === 'ditolak' && (React.createElement("div", { className: "card", style: { marginBottom: 14, background: '#fef2f2', borderColor: '#fca5a5', color: '#991b1b', fontSize: '.84rem' } },
+            "\u274C Bukti pembayaran sebelumnya belum dapat kami terima.",
+            p.catatan_admin ? React.createElement(React.Fragment, null,
+                " Catatan: ",
+                React.createElement("b", null, p.catatan_admin)) : null,
+            " Silakan unggah bukti yang benar.")),
+        p.status === 'menunggu_verifikasi' && (React.createElement("div", { className: "card", style: { marginBottom: 14, background: '#eff6ff', borderColor: '#93c5fd', color: '#1e3a8a', fontSize: '.84rem', lineHeight: 1.6 } }, "\u23F3 Bukti pembayaran sudah kami terima dan sedang diperiksa (biasanya 1\u00D724 jam hari kerja). Muat ulang halaman ini untuk melihat status terbaru. Setelah disetujui, invoice dan token aktivasi muncul di halaman ini.")),
+        bisaUnggah && (React.createElement("div", { className: "card", style: { marginBottom: 14 } },
+            React.createElement("div", { style: { fontWeight: 900, color: 'var(--p3)', marginBottom: 6 } },
+                "\uD83D\uDCE4 ",
+                p.bukti_ada ? 'Ganti bukti pembayaran' : 'Unggah bukti pembayaran'),
+            React.createElement("div", { style: { fontSize: '.78rem', color: 'var(--text2)', marginBottom: 10 } }, "Foto/tangkapan layar struk atau bukti transfer (JPG, PNG, atau PDF, maks. 2 MB)."),
+            React.createElement("label", { className: "btn btn-primary", style: { display: 'inline-flex', margin: 0, color: '#fff', fontSize: '.88rem' } },
+                unggah ? '⏳ Mengunggah…' : '📎 Pilih berkas bukti',
+                React.createElement("input", { type: "file", accept: "image/jpeg,image/png,image/webp,application/pdf", onChange: kirimBukti, disabled: unggah, style: { display: 'none' }, "aria-label": "Berkas bukti" })))),
+        p.status === 'lunas' && React.createElement(Lunas, { p: p, toast: toast }),
+        React.createElement("button", { className: "btn btn-outline btn-sm", onClick: onKeluar }, "\u2190 Pesanan lain")));
+}
+function Lunas({ p, toast }) {
+    return (React.createElement(React.Fragment, null,
+        React.createElement("div", { className: "card", style: { marginBottom: 14, background: '#ecfdf5', borderColor: '#86efac' } },
+            React.createElement("div", { style: { fontWeight: 900, color: '#166534', fontSize: '1rem' } }, "\u2705 Pembayaran diterima \u2014 terima kasih!"),
+            React.createElement("div", { style: { fontSize: '.8rem', color: '#166534', marginTop: 6, lineHeight: 1.7 } },
+                "Token aktivasi Paket Lengkap:",
+                React.createElement("div", { className: "mono", style: { fontSize: '1.5rem', fontWeight: 900, letterSpacing: 2, color: '#065f46', margin: '4px 0' } },
+                    p.token,
+                    React.createElement("button", { className: "btn btn-outline btn-sm", style: { marginLeft: 8, verticalAlign: 'middle' }, onClick: () => salin(p.token, toast) }, "Salin")),
+                p.token_dipakai_at
+                    ? React.createElement("div", null,
+                        "Token sudah dipakai pada ",
+                        tglID(p.token_dipakai_at, true),
+                        ".")
+                    : React.createElement("div", null,
+                        "Masuk SUPERMAD sebagai ",
+                        React.createElement("b", null, "operator atau kepala madrasah"),
+                        " \u2192 menu ",
+                        React.createElement("b", null, "\uD83C\uDFE0 Beranda"),
+                        " \u2192 kartu Paket \u2192 isi token \u2192 ",
+                        React.createElement("b", null, "Aktifkan"),
+                        "."),
+                "Berlaku ",
+                tglID(p.berlaku_mulai),
+                " s.d. ",
+                tglID(p.berlaku_sampai),
+                ".")),
+        React.createElement("div", { style: { display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap' } },
+            React.createElement("button", { className: "btn btn-primary", onClick: () => window.print() }, "\uD83D\uDDA8\uFE0F Cetak / Simpan PDF invoice")),
+        React.createElement("div", { className: "cetak-area", style: { marginBottom: 14 } },
+            React.createElement(Invoice, { p: p }))));
+}
+function Invoice({ p }) {
+    const j = p.penjual || {};
+    const qr = qrDataUrl(urlVerifikasi(p.invoice_no), 110);
+    return (React.createElement("div", { className: "invoice" },
+        p.mode_uji && React.createElement("div", { className: "tanda-uji" }, "CONTOH \u2014 BELUM BERLAKU"),
+        React.createElement("div", { className: "cap-lunas" }, "LUNAS"),
+        React.createElement("div", { style: { borderBottom: '3px solid #0f4238', paddingBottom: 10, marginBottom: 14, paddingRight: 120 } },
+            React.createElement("div", { style: { fontSize: '17px', fontWeight: 900, color: '#0f4238' } }, j.nama_usaha),
+            React.createElement("div", { style: { fontSize: '11.5px', color: '#444' } }, j.alamat),
+            React.createElement("div", { style: { fontSize: '11.5px', color: '#444' } }, [j.npwp ? 'NPWP ' + j.npwp : '', j.telepon ? 'Telp ' + j.telepon : '', j.email].filter(Boolean).join(' · '))),
+        React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' } },
+            React.createElement("div", null,
+                React.createElement("h1", null, "INVOICE / KUITANSI"),
+                React.createElement("table", { style: { fontSize: '12px', marginTop: 4 } },
+                    React.createElement("tbody", null,
+                        React.createElement("tr", null,
+                            React.createElement("td", { style: { paddingRight: 10 } }, "Nomor"),
+                            React.createElement("td", null,
+                                ": ",
+                                React.createElement("b", null, p.invoice_no))),
+                        React.createElement("tr", null,
+                            React.createElement("td", null, "Tanggal"),
+                            React.createElement("td", null,
+                                ": ",
+                                tglID(p.diputuskan_at))),
+                        React.createElement("tr", null,
+                            React.createElement("td", null, "Kode pesanan"),
+                            React.createElement("td", null,
+                                ": ",
+                                p.kode))))),
+            React.createElement("div", { style: { minWidth: 240 } },
+                React.createElement("div", { style: { fontSize: '11px', color: '#666', fontWeight: 700 } }, "DITERIMA DARI"),
+                React.createElement("div", { style: { fontWeight: 800 } }, p.nama_madrasah),
+                React.createElement("div", null,
+                    "NPSN ",
+                    p.npsn,
+                    p.kabkota ? ' · ' + p.kabkota : ''),
+                React.createElement("div", null,
+                    "u.p. ",
+                    p.pemesan_nama,
+                    p.pemesan_jabatan ? ' (' + p.pemesan_jabatan + ')' : ''))),
+        React.createElement("table", { className: "item" },
+            React.createElement("thead", null,
+                React.createElement("tr", null,
+                    React.createElement("th", { style: { width: 30 } }, "No"),
+                    React.createElement("th", null, "Uraian"),
+                    React.createElement("th", { className: "kanan", style: { width: 140 } }, "Jumlah"))),
+            React.createElement("tbody", null,
+                React.createElement("tr", null,
+                    React.createElement("td", null, "1"),
+                    React.createElement("td", null,
+                        "Langganan ",
+                        React.createElement("b", null, "Paket Lengkap SUPERMAD"),
+                        " \u2014 Tahun Pelajaran ",
+                        p.ta,
+                        React.createElement("br", null),
+                        React.createElement("span", { style: { color: '#555' } },
+                            "Ukuran ",
+                            UKURAN[p.ukuran],
+                            " \u00B7 ",
+                            p.jumlah_guru,
+                            " guru \u00B7 masa berlaku ",
+                            tglID(p.berlaku_mulai),
+                            " s.d. ",
+                            tglID(p.berlaku_sampai))),
+                    React.createElement("td", { className: "kanan" }, rupiah(p.harga))),
+                React.createElement("tr", null,
+                    React.createElement("td", null, "2"),
+                    React.createElement("td", null, "Kode unik pembayaran"),
+                    React.createElement("td", { className: "kanan" }, rupiah(p.kode_unik))),
+                React.createElement("tr", null,
+                    React.createElement("td", null),
+                    React.createElement("td", { className: "kanan" },
+                        React.createElement("b", null, "TOTAL DIBAYAR")),
+                    React.createElement("td", { className: "kanan" },
+                        React.createElement("b", null, rupiah(p.total)))))),
+        React.createElement("div", { style: { fontStyle: 'italic', marginBottom: 10 } },
+            "Terbilang: ",
+            React.createElement("b", null, terbilang(p.total))),
+        React.createElement("div", { style: { border: '1.5px dashed #0f4238', borderRadius: 8, padding: '8px 12px', marginBottom: 16, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' } },
+            React.createElement("div", { style: { flex: 1, minWidth: 200 } },
+                React.createElement("div", { style: { fontSize: '11px', color: '#555', fontWeight: 700 } }, "TOKEN AKTIVASI PAKET LENGKAP"),
+                React.createElement("div", { className: "mono", style: { fontSize: '18px', fontWeight: 900, letterSpacing: 2, color: '#0f4238' } }, p.token),
+                React.createElement("div", { style: { fontSize: '10.5px', color: '#555' } },
+                    "Masukkan di SUPERMAD: Beranda \u2192 kartu Paket \u2192 Token aktivasi. Satu token untuk satu madrasah (NPSN ",
+                    p.npsn,
+                    ")."))),
+        React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap' } },
+            React.createElement("div", { style: { display: 'flex', gap: 10, alignItems: 'center' } },
+                qr && React.createElement("img", { src: qr, alt: "QR verifikasi", style: { width: 96, height: 96 } }),
+                React.createElement("div", { style: { fontSize: '10.5px', color: '#555', maxWidth: 220 } },
+                    "Pindai QR untuk memeriksa keaslian invoice ini.",
+                    React.createElement("br", null),
+                    j.catatan_invoice)),
+            React.createElement("div", { style: { textAlign: 'center', minWidth: 220, position: 'relative' } },
+                React.createElement("div", null, tglID(p.diputuskan_at)),
+                React.createElement("div", { style: { fontWeight: 700 } }, j.jabatan_ttd),
+                React.createElement("div", { style: { height: 86, position: 'relative', margin: '4px 0' } },
+                    j.stempel_gambar && React.createElement("img", { src: j.stempel_gambar, alt: "Stempel", style: { position: 'absolute', left: '50%', top: 0, transform: 'translateX(-85%)', height: 86, opacity: .85 } }),
+                    j.ttd_gambar && React.createElement("img", { src: j.ttd_gambar, alt: "Tanda tangan", style: { position: 'absolute', left: '50%', top: 6, transform: 'translateX(-40%)', height: 74 } })),
+                React.createElement("div", { style: { fontWeight: 800, textDecoration: 'underline' } }, j.penanda_tangan || '(nama penanda tangan)')))));
+}
+// ── Cek pesanan (kode + NPSN) ────────────────────────────────
+function FormCek({ onCek }) {
+    const [kode, setKode] = useState('');
+    const [npsn, setNpsn] = useState('');
+    return (React.createElement("form", { className: "card", onSubmit: e => { e.preventDefault(); onCek(kode.trim().toUpperCase(), npsn.replace(/\D/g, '')); } },
+        React.createElement("div", { style: { fontWeight: 900, color: 'var(--p3)', marginBottom: 10 } }, "\uD83D\uDD0E Cek status pesanan, unggah bukti, atau unduh invoice"),
+        React.createElement("div", { className: "grid2" },
+            React.createElement("div", { className: "fg" },
+                React.createElement("label", null, "Kode pesanan"),
+                React.createElement("input", { value: kode, onChange: e => setKode(e.target.value), placeholder: "P261216-XXXXX", required: true, "aria-label": "Kode pesanan" })),
+            React.createElement("div", { className: "fg" },
+                React.createElement("label", null, "NPSN"),
+                React.createElement("input", { value: npsn, onChange: e => setNpsn(e.target.value), inputMode: "numeric", required: true, "aria-label": "NPSN cek" }))),
+        React.createElement("button", { className: "btn btn-primary", type: "submit" }, "Cek pesanan")));
+}
+// ── Verifikasi invoice (dari QR) ─────────────────────────────
+function HalamanVerifikasi({ no }) {
+    const [r, setR] = useState(null);
+    useEffect(() => { sb.rpc('supermad_invoice_verifikasi', { p_invoice_no: no }).then(({ data, error }) => setR(error ? { sah: false } : data)); }, [no]);
+    if (!r)
+        return React.createElement("div", { className: "card", style: { textAlign: 'center' } }, "\u23F3 Memeriksa invoice\u2026");
+    if (!r.sah)
+        return (React.createElement("div", { className: "card verif-hasil", style: { textAlign: 'center', borderColor: '#fca5a5', background: '#fef2f2' } },
+            React.createElement("div", { style: { fontSize: '2.4rem' } }, "\u26A0\uFE0F"),
+            React.createElement("div", { style: { fontWeight: 900, color: '#991b1b', fontSize: '1.05rem' } }, "Invoice tidak ditemukan"),
+            React.createElement("div", { style: { fontSize: '.82rem', color: '#7f1d1d', marginTop: 6 } },
+                "Nomor ",
+                React.createElement("b", { className: "mono" }, no),
+                " tidak tercatat sebagai pembayaran lunas. Invoice ini kemungkinan tidak sah.")));
+    return (React.createElement("div", { className: "card verif-hasil", style: { textAlign: 'center', borderColor: r.mode_uji ? '#fca5a5' : '#86efac', background: r.mode_uji ? '#fef2f2' : '#ecfdf5' } },
+        React.createElement("div", { style: { fontSize: '2.4rem' } }, r.mode_uji ? '🧪' : '✅'),
+        React.createElement("div", { style: { fontWeight: 900, color: r.mode_uji ? '#991b1b' : '#166534', fontSize: '1.05rem' } }, r.mode_uji ? 'Invoice UJI COBA — bukan transaksi sah' : 'Invoice sah dan tercatat lunas'),
+        React.createElement("table", { style: { margin: '12px auto 0', fontSize: '.86rem', textAlign: 'left' } },
+            React.createElement("tbody", null, [['Nomor', r.invoice_no], ['Madrasah', r.nama_madrasah + ' (NPSN ' + r.npsn + ')'], ['Tahun pelajaran', r.ta],
+                ['Total', rupiah(r.total)], ['Tanggal lunas', tglID(r.tanggal)], ['Berlaku s.d.', tglID(r.berlaku_sampai)], ['Penerbit', r.nama_usaha]]
+                .map(([a, b]) => React.createElement("tr", { key: a },
+                React.createElement("td", { style: { padding: '3px 12px 3px 0', color: 'var(--text2)' } }, a),
+                React.createElement("td", null,
+                    React.createElement("b", null, b))))))));
+}
+// ── Formulir masuk pengelola (dipakai #kasir dan gerbang mode uji) ──
+function FormMasuk({ toast, judul, keterangan }) {
+    const [email, setEmail] = useState('');
+    const [sandi, setSandi] = useState('');
+    const [proses, setProses] = useState(false);
+    async function masuk(e) {
+        e.preventDefault();
+        setProses(true);
+        const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: sandi });
+        setProses(false);
+        if (error)
+            toast('Gagal masuk: ' + error.message, 'error');
+    }
+    return (React.createElement("form", { className: "card", onSubmit: masuk, style: { maxWidth: 420, margin: '0 auto' } },
+        React.createElement("div", { style: { fontWeight: 900, color: 'var(--p3)', marginBottom: keterangan ? 6 : 10 } },
+            "\uD83D\uDD10 ",
+            judul || 'Masuk pengelola pembayaran'),
+        keterangan && React.createElement("div", { style: { fontSize: '.8rem', color: 'var(--text2)', lineHeight: 1.6, marginBottom: 12 } }, keterangan),
+        React.createElement("div", { className: "fg" },
+            React.createElement("label", null, "Email"),
+            React.createElement("input", { type: "email", value: email, onChange: e => setEmail(e.target.value), required: true, "aria-label": "Email kasir" })),
+        React.createElement("div", { className: "fg" },
+            React.createElement("label", null, "Kata sandi"),
+            React.createElement("input", { type: "password", value: sandi, onChange: e => setSandi(e.target.value), required: true, "aria-label": "Sandi kasir" })),
+        React.createElement("button", { className: "btn btn-primary", type: "submit", disabled: proses }, proses ? '⏳ Masuk…' : 'Masuk')));
+}
+// Selama mode uji, pengunjung yang bukan pengelola hanya melihat ini
+function GerbangUji({ sesi, toast }) {
+    if (sesi)
+        return (React.createElement("div", { className: "card gerbang-uji", style: { maxWidth: 520, margin: '18px auto 0' } },
+            "\u26D4 Akun ",
+            React.createElement("b", null, sesi.user.email),
+            " tidak terdaftar sebagai pengelola pembayaran, sehingga halaman pemesanan belum bisa dibuka.",
+            React.createElement("div", { style: { marginTop: 10 } },
+                React.createElement("button", { className: "btn btn-outline btn-sm", onClick: () => sb.auth.signOut() }, "Keluar"))));
+    return (React.createElement("div", { className: "gerbang-uji", style: { marginTop: 18 } },
+        React.createElement(FormMasuk, { toast: toast, judul: "Halaman pemesanan sedang diuji coba", keterangan: "Pemesanan Paket Lengkap belum dibuka untuk umum. Saat ini halaman ini hanya dapat dibuka oleh pengelola. Silakan masuk dengan akun pengelola." })));
+}
+// ── Panel pengelola (#kasir) ─────────────────────────────────
+function PanelKasir({ toast }) {
+    const [sesi, setSesi] = useState(undefined);
+    const [admin, setAdmin] = useState(null);
+    useEffect(() => {
+        sb.auth.getSession().then(({ data }) => setSesi(data.session || null));
+        const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setSesi(s || null));
+        return () => sub.subscription.unsubscribe();
+    }, []);
+    useEffect(() => {
+        if (!sesi) {
+            setAdmin(null);
+            return;
+        }
+        sb.rpc('supermad_bayar_saya').then(({ data }) => setAdmin(data && data.admin ? data : { admin: false, email: sesi.user.email }));
+    }, [sesi]);
+    if (sesi === undefined)
+        return React.createElement("div", { className: "card" }, "\u23F3");
+    if (!sesi)
+        return React.createElement(FormMasuk, { toast: toast });
+    if (!admin)
+        return React.createElement("div", { className: "card" }, "\u23F3 Memeriksa hak akses\u2026");
+    if (!admin.admin)
+        return (React.createElement("div", { className: "card" },
+            "\u26D4 Akun ",
+            React.createElement("b", null, admin.email),
+            " tidak terdaftar sebagai pengelola pembayaran.",
+            React.createElement("div", { style: { marginTop: 10 } },
+                React.createElement("button", { className: "btn btn-outline btn-sm", onClick: () => sb.auth.signOut() }, "Keluar"))));
+    return React.createElement(Kasir, { email: admin.email, toast: toast });
+}
+function Kasir({ email, toast }) {
+    const [bagian, setBagian] = useState('pesanan');
+    return (React.createElement(React.Fragment, null,
+        React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
+            React.createElement("div", { className: "tab", style: { flex: 1, margin: '0 0 12px' } },
+                React.createElement("button", { className: bagian === 'pesanan' ? 'aktif' : '', onClick: () => setBagian('pesanan') }, "\uD83D\uDCCB Pesanan"),
+                React.createElement("button", { className: bagian === 'pengaturan' ? 'aktif' : '', onClick: () => setBagian('pengaturan') }, "\u2699\uFE0F Pengaturan penjual")),
+            React.createElement("span", { style: { fontSize: '.74rem', color: 'var(--text2)' } }, email),
+            React.createElement("a", { href: "#", className: "btn btn-outline btn-sm" }, "\uD83D\uDED2 Halaman pesan"),
+            React.createElement("button", { className: "btn btn-outline btn-sm", onClick: () => sb.auth.signOut() }, "Keluar")),
+        bagian === 'pesanan' ? React.createElement(DaftarPesanan, { toast: toast }) : React.createElement(Pengaturan, { toast: toast })));
+}
+function DaftarPesanan({ toast }) {
+    const [data, setData] = useState(null);
+    const [saring, setSaring] = useState('menunggu_verifikasi');
+    const [buka, setBuka] = useState(null);
+    async function muat() {
+        const { data: d, error } = await sb.rpc('supermad_bayar_daftar');
+        if (error) {
+            toast('Gagal memuat: ' + error.message, 'error');
+            return;
+        }
+        setData(d || []);
+    }
+    useEffect(() => { muat(); }, []);
+    if (!data)
+        return React.createElement("div", { className: "card" }, "\u23F3 Memuat pesanan\u2026");
+    const jumlah = k => data.filter(x => x.status === k).length;
+    const tampil = data.filter(x => saring === 'semua' || x.status === saring);
+    const omzet = data.filter(x => x.status === 'lunas' && !x.mode_uji).reduce((a, x) => a + x.total, 0);
+    return (React.createElement(React.Fragment, null,
+        React.createElement("div", { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))', gap: 8, marginBottom: 12 } }, [['menunggu_verifikasi', 'Perlu diverifikasi'], ['menunggu_bayar', 'Belum bayar'], ['ditolak', 'Ditolak'], ['lunas', 'Lunas'], ['semua', 'Semua']].map(([k, l]) => (React.createElement("button", { key: k, onClick: () => setSaring(k), className: "card", style: { textAlign: 'left', padding: '10px 12px', cursor: 'pointer', fontFamily: 'inherit',
+                border: '2px solid ' + (saring === k ? 'var(--p)' : 'var(--border)') } },
+            React.createElement("div", { style: { fontSize: '1.3rem', fontWeight: 900, color: 'var(--p3)' } }, k === 'semua' ? data.length : jumlah(k)),
+            React.createElement("div", { style: { fontSize: '.72rem', color: 'var(--text2)', fontWeight: 700 } }, l))))),
+        React.createElement("div", { style: { fontSize: '.76rem', color: 'var(--text2)', marginBottom: 8 } },
+            "Total penerimaan (lunas, bukan uji): ",
+            React.createElement("b", null, rupiah(omzet)),
+            React.createElement("button", { className: "btn btn-outline btn-sm", style: { marginLeft: 10 }, onClick: muat }, "\uD83D\uDD04 Muat ulang")),
+        React.createElement("div", { className: "card", style: { padding: 0, overflowX: 'auto' } },
+            React.createElement("table", { className: "daftar" },
+                React.createElement("thead", null,
+                    React.createElement("tr", null,
+                        React.createElement("th", null, "Pesanan"),
+                        React.createElement("th", null, "Madrasah"),
+                        React.createElement("th", null, "Pemesan"),
+                        React.createElement("th", { style: { textAlign: 'right' } }, "Total"),
+                        React.createElement("th", null, "Status"),
+                        React.createElement("th", null))),
+                React.createElement("tbody", null,
+                    !tampil.length && React.createElement("tr", null,
+                        React.createElement("td", { colSpan: "6", style: { textAlign: 'center', color: 'var(--text3)', padding: 20 } }, "Tidak ada pesanan.")),
+                    tampil.map(x => (React.createElement("tr", { key: x.kode },
+                        React.createElement("td", null,
+                            React.createElement("b", { className: "mono" }, x.kode),
+                            React.createElement("div", { style: { color: 'var(--text3)', fontSize: '.7rem' } }, tglID(x.dibuat_at, true))),
+                        React.createElement("td", null,
+                            x.nama_madrasah,
+                            React.createElement("div", { style: { color: 'var(--text3)', fontSize: '.7rem' } },
+                                "NPSN ",
+                                x.npsn,
+                                " \u00B7 ",
+                                x.jenjang,
+                                " \u00B7 ",
+                                x.kabkota,
+                                " \u00B7 ",
+                                x.jumlah_guru,
+                                " guru")),
+                        React.createElement("td", null,
+                            x.pemesan_nama,
+                            React.createElement("div", { style: { color: 'var(--text3)', fontSize: '.7rem' } },
+                                x.pemesan_jabatan,
+                                " \u00B7 ",
+                                x.pemesan_hp)),
+                        React.createElement("td", { style: { textAlign: 'right' } },
+                            React.createElement("b", null, rupiah(x.total)),
+                            React.createElement("div", { style: { color: 'var(--text3)', fontSize: '.7rem' } },
+                                "kode unik ",
+                                x.kode_unik)),
+                        React.createElement("td", null,
+                            React.createElement(Status, { s: x.status }),
+                            x.invoice_no && React.createElement("div", { className: "mono", style: { fontSize: '.66rem', color: 'var(--text3)', marginTop: 3 } }, x.invoice_no)),
+                        React.createElement("td", null,
+                            React.createElement("button", { className: "btn btn-outline btn-sm", onClick: () => setBuka(x) }, "Periksa")))))))),
+        buka && React.createElement(PeriksaPesanan, { x: buka, toast: toast, onTutup: () => setBuka(null), onBerubah: () => { setBuka(null); muat(); } })));
+}
+function PeriksaPesanan({ x, toast, onTutup, onBerubah }) {
+    const [url, setUrl] = useState(null);
+    const [catatan, setCatatan] = useState('');
+    const [proses, setProses] = useState(false);
+    useEffect(() => {
+        if (!x.bukti_path)
+            return;
+        sb.storage.from('bukti-bayar').createSignedUrl(x.bukti_path, 600).then(({ data, error }) => setUrl(error ? 'gagal' : data.signedUrl));
+    }, [x.kode]);
+    async function putuskan(setuju) {
+        if (!setuju && !catatan.trim()) {
+            toast('Tulis alasan penolakan untuk madrasah.', 'warning');
+            return;
+        }
+        if (setuju && !confirm('Setujui pembayaran ' + x.kode + ' sebesar ' + rupiah(x.total) + '?\n\nPastikan dana sudah masuk ke rekening (cek mutasi).'))
+            return;
+        setProses(true);
+        const { data, error } = await sb.rpc('supermad_bayar_putuskan', { p_kode: x.kode, p_setuju: setuju, p_catatan: catatan });
+        setProses(false);
+        if (error || (data && data.error)) {
+            toast((data && data.error) || error.message, 'error');
+            return;
+        }
+        toast(setuju ? '✅ Lunas. Invoice ' + data.invoice_no + ' & token terbit.' : 'Bukti ditolak; madrasah dapat mengunggah ulang.');
+        onBerubah();
+    }
+    const pdf = /\.pdf$/i.test(x.bukti_path || '');
+    return (React.createElement("div", { onClick: onTutup, style: { position: 'fixed', inset: 0, background: 'rgba(15,23,42,.55)', zIndex: 50, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', overflowY: 'auto', padding: '30px 12px' } },
+        React.createElement("div", { className: "card periksa-pesanan", onClick: e => e.stopPropagation(), style: { width: '100%', maxWidth: 720 } },
+            React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 } },
+                React.createElement("b", { className: "mono", style: { fontSize: '1.05rem', flex: 1 } }, x.kode),
+                React.createElement(Status, { s: x.status }),
+                React.createElement("button", { className: "btn btn-outline btn-sm", onClick: onTutup }, "\u2715")),
+            React.createElement("div", { style: { fontSize: '.82rem', lineHeight: 1.7, marginBottom: 10 } },
+                React.createElement("b", null, x.nama_madrasah),
+                " (NPSN ",
+                x.npsn,
+                ") \u00B7 ",
+                x.pemesan_nama,
+                ", ",
+                x.pemesan_jabatan,
+                " \u00B7 ",
+                x.pemesan_hp,
+                x.pemesan_email ? ' · ' + x.pemesan_email : '',
+                React.createElement("br", null),
+                "Tagihan ",
+                React.createElement("b", { style: { fontSize: '1.05rem', color: '#b45309' } }, rupiah(x.total)),
+                " \u2014 cocokkan dengan mutasi rekening (perhatikan 3 digit kode unik ",
+                React.createElement("b", null, x.kode_unik),
+                ")."),
+            React.createElement("div", { style: { border: '1px solid var(--border)', borderRadius: 10, padding: 8, marginBottom: 12, textAlign: 'center', background: 'var(--surface2)', minHeight: 80 } }, !x.bukti_path ? React.createElement("span", { style: { color: 'var(--text3)', fontSize: '.8rem' } }, "Belum ada bukti diunggah.")
+                : url === 'gagal' ? React.createElement("span", { style: { color: '#991b1b', fontSize: '.8rem' } }, "Bukti tidak dapat dibuka (periksa bucket bukti-bayar).")
+                    : !url ? '⏳' : pdf ? React.createElement("a", { href: url, target: "_blank", rel: "noopener", className: "btn btn-outline btn-sm" }, "\uD83D\uDCC4 Buka PDF bukti")
+                        : React.createElement("a", { href: url, target: "_blank", rel: "noopener" },
+                            React.createElement("img", { src: url, alt: "Bukti bayar", style: { maxWidth: '100%', maxHeight: 420, borderRadius: 6 } }))),
+            x.status !== 'lunas' ? (React.createElement(React.Fragment, null,
+                React.createElement("div", { className: "fg" },
+                    React.createElement("label", null, "Catatan (wajib bila menolak)"),
+                    React.createElement("input", { value: catatan, onChange: e => setCatatan(e.target.value), placeholder: "mis. Nominal tidak sesuai / bukti tidak terbaca", "aria-label": "Catatan kasir" })),
+                React.createElement("div", { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+                    React.createElement("button", { className: "btn btn-primary", disabled: proses, onClick: () => putuskan(true) }, "\u2705 Setujui \u2014 terbitkan invoice & token"),
+                    React.createElement("button", { className: "btn btn-merah", disabled: proses, onClick: () => putuskan(false) }, "\u2715 Tolak bukti")))) : (React.createElement("div", { style: { fontSize: '.8rem', lineHeight: 1.7 } },
+                "Invoice ",
+                React.createElement("b", { className: "mono" }, x.invoice_no),
+                " \u00B7 token ",
+                React.createElement("b", { className: "mono" }, x.token),
+                x.token_dipakai_at ? ' · dipakai ' + tglID(x.token_dipakai_at, true) : ' · belum dipakai',
+                React.createElement("div", { style: { marginTop: 6 } },
+                    React.createElement("a", { className: "btn btn-outline btn-sm", href: urlCek(x.kode, x.npsn), target: "_blank", rel: "noopener" }, "Lihat invoice")))))));
+}
+function Pengaturan({ toast }) {
+    const [t, setT] = useState(null);
+    const [simpan, setSimpan] = useState(false);
+    useEffect(() => { sb.rpc('supermad_bayar_pengaturan').then(({ data, error }) => error ? toast(error.message, 'error') : setT(data)); }, []);
+    if (!t)
+        return React.createElement("div", { className: "card" }, "\u23F3");
+    const u = (k, v) => setT(x => ({ ...x, [k]: v }));
+    async function gambar(k, e) {
+        const f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!f)
+            return;
+        try {
+            const d = await perkecilGambar(f, 500, 'image/png');
+            if (d.length > 400000)
+                throw new Error('Gambar masih terlalu besar; pakai gambar yang lebih kecil.');
+            u(k, d);
+        }
+        catch (err) {
+            toast(err.message, 'error');
+        }
+    }
+    async function kirim(e) {
+        e.preventDefault();
+        setSimpan(true);
+        const p = { ...t };
+        delete p.id;
+        delete p.diubah_at;
+        ['harga_kecil', 'harga_sedang', 'harga_besar'].forEach(k => { p[k] = parseInt(p[k]) || 0; });
+        p.ttd_gambar = t.ttd_gambar || '';
+        p.stempel_gambar = t.stempel_gambar || '';
+        const { data, error } = await sb.rpc('supermad_bayar_pengaturan_simpan', { p });
+        setSimpan(false);
+        if (error || (data && data.error)) {
+            toast((data && data.error) || error.message, 'error');
+            return;
+        }
+        toast('✅ Pengaturan tersimpan.');
+    }
+    const isian = (k, l, ph, tipe) => (React.createElement("div", { className: "fg" },
+        React.createElement("label", null, l),
+        React.createElement("input", { type: tipe || 'text', value: t[k] == null ? '' : t[k], onChange: e => u(k, e.target.value), placeholder: ph || '', "aria-label": l })));
+    return (React.createElement("form", { className: "card pengaturan-toko", onSubmit: kirim },
+        React.createElement("div", { style: { padding: '10px 12px', borderRadius: 10, marginBottom: 14, background: t.mode_uji ? '#fef2f2' : '#ecfdf5', border: '1.5px solid ' + (t.mode_uji ? '#fca5a5' : '#86efac') } },
+            React.createElement("label", { style: { display: 'flex', alignItems: 'center', gap: 8, margin: 0, fontSize: '.84rem', color: t.mode_uji ? '#991b1b' : '#166534' } },
+                React.createElement("input", { type: "checkbox", checked: !!t.mode_uji, onChange: e => u('mode_uji', e.target.checked), style: { width: 'auto' }, "aria-label": "Mode uji" }),
+                t.mode_uji ? '🧪 Mode uji AKTIF — invoice bertanda "CONTOH — BELUM BERLAKU"' : '✅ Mode resmi — invoice berlaku sebagai bukti transaksi'),
+            React.createElement("div", { style: { fontSize: '.72rem', color: 'var(--text2)', marginTop: 4 } }, "Matikan mode uji hanya setelah badan usaha, NPWP, rekening resmi, dan penanda tangan terisi."),
+            React.createElement("div", { style: { fontSize: '.72rem', color: 'var(--text2)', marginTop: 4 } }, "Selama mode uji, halaman pemesanan hanya terbuka bagi pengelola yang sudah masuk, dan kartu Paket di SUPERMAD hanya muncul untuk madrasah uji coba di bawah ini. Madrasah lain tidak melihat kartu Paket dan semua fiturnya tetap terbuka."),
+            React.createElement("div", { className: "fg", style: { margin: '8px 0 0' } },
+                React.createElement("label", null, "NPSN madrasah uji coba (pisahkan dengan koma)"),
+                React.createElement("input", { value: t.npsn_uji == null ? '' : t.npsn_uji, onChange: e => u('npsn_uji', e.target.value.replace(/[^0-9,\s]/g, '')), placeholder: "mis. 12345678", "aria-label": "NPSN madrasah uji coba" }))),
+        React.createElement("div", { style: { fontWeight: 800, color: 'var(--p3)', marginBottom: 8 } }, "Identitas penjual (badan usaha)"),
+        isian('nama_usaha', 'Nama badan usaha', 'mis. CV …'),
+        isian('alamat', 'Alamat'),
+        React.createElement("div", { className: "grid2" },
+            isian('npwp', 'NPWP badan usaha'),
+            isian('telepon', 'Telepon/WhatsApp layanan')),
+        isian('email', 'Email layanan', '', 'email'),
+        React.createElement("div", { style: { fontWeight: 800, color: 'var(--p3)', margin: '8px 0' } }, "Rekening penerimaan (atas nama badan usaha)"),
+        React.createElement("div", { className: "grid2" },
+            isian('bank_nama', 'Nama bank', 'mis. Bank Syariah Indonesia'),
+            isian('bank_rekening', 'Nomor rekening')),
+        isian('bank_atas_nama', 'Atas nama'),
+        React.createElement("div", { style: { fontWeight: 800, color: 'var(--p3)', margin: '8px 0' } }, "Harga & periode"),
+        React.createElement("div", { className: "grid2" },
+            isian('harga_kecil', 'Harga Kecil (≤15 guru)', '', 'number'),
+            isian('harga_sedang', 'Harga Sedang (16–35 guru)', '', 'number')),
+        React.createElement("div", { className: "grid2" },
+            isian('harga_besar', 'Harga Besar (>35 guru)', '', 'number'),
+            isian('ta_jual', 'Tahun pelajaran yang dijual', '2027/2028')),
+        React.createElement("div", { className: "grid2" },
+            isian('perkenalan_sampai', 'Masa perkenalan gratis sampai', '', 'date'),
+            isian('catatan_invoice', 'Catatan pada invoice')),
+        React.createElement("div", { style: { fontWeight: 800, color: 'var(--p3)', margin: '8px 0' } }, "Penanda tangan invoice"),
+        React.createElement("div", { className: "grid2" },
+            isian('penanda_tangan', 'Nama penanda tangan'),
+            isian('jabatan_ttd', 'Jabatan')),
+        React.createElement("div", { className: "grid2" }, [['ttd_gambar', 'Gambar tanda tangan (PNG latar transparan)'], ['stempel_gambar', 'Gambar stempel badan usaha (PNG)']].map(([k, l]) => (React.createElement("div", { className: "fg", key: k },
+            React.createElement("label", null, l),
+            React.createElement("div", { style: { display: 'flex', gap: 8, alignItems: 'center' } },
+                React.createElement("div", { style: { width: 110, height: 70, border: '1px dashed var(--border)', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fff' } }, t[k] ? React.createElement("img", { src: t[k], alt: l, style: { maxWidth: 104, maxHeight: 64 } }) : React.createElement("span", { style: { fontSize: '.7rem', color: 'var(--text3)' } }, "belum ada")),
+                React.createElement("label", { className: "btn btn-outline btn-sm", style: { margin: 0 } },
+                    "Pilih",
+                    React.createElement("input", { type: "file", accept: "image/png,image/jpeg", onChange: e => gambar(k, e), style: { display: 'none' } })),
+                t[k] && React.createElement("button", { type: "button", className: "btn btn-merah btn-sm", onClick: () => u(k, '') }, "Hapus")))))),
+        React.createElement("button", { className: "btn btn-primary", type: "submit", disabled: simpan }, simpan ? '⏳ Menyimpan…' : '💾 Simpan pengaturan')));
+}
+// ── Aplikasi ─────────────────────────────────────────────────
+function App() {
+    const q = new URLSearchParams(location.search);
+    const [toko, setToko] = useState(null);
+    const [galatToko, setGalatToko] = useState('');
+    const [toastMsg, setToastMsg] = useState(null);
+    const [mode, setMode] = useState(location.hash === '#kasir' ? 'kasir' : q.get('v') ? 'verifikasi' : q.get('kode') ? 'pesanan' : 'pesan');
+    const [cek, setCek] = useState({ kode: q.get('kode') || '', npsn: q.get('npsn') || '' });
+    const [sesi, setSesi] = useState(undefined);
+    const toast = (m, jenis) => { setToastMsg({ m, jenis }); clearTimeout(window.__tt); window.__tt = setTimeout(() => setToastMsg(null), 4500); };
+    useEffect(() => {
+        sb.auth.getSession().then(({ data }) => setSesi(data.session || null));
+        const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setSesi(s || null));
+        const h = () => setMode(location.hash === '#kasir' ? 'kasir' : 'pesan');
+        window.addEventListener('hashchange', h);
+        return () => { window.removeEventListener('hashchange', h); sub.subscription.unsubscribe(); };
+    }, []);
+    // Info toko dimuat ulang setiap kali pengelola masuk/keluar (selama mode uji isinya bergantung pada login)
+    const idSesi = sesi === undefined ? undefined : sesi ? sesi.user.id : '';
+    useEffect(() => {
+        if (idSesi === undefined)
+            return;
+        let hidup = true;
+        sb.rpc('supermad_toko_info').then(({ data, error }) => {
+            if (!hidup)
+                return;
+            if (error)
+                setGalatToko(error.message);
+            else {
+                setGalatToko('');
+                setToko(data);
+            }
+        });
+        return () => { hidup = false; };
+    }, [idSesi]);
+    const halamanUmum = mode !== 'kasir' && mode !== 'verifikasi';
+    const tertutup = !!(halamanUmum && toko && toko.tertutup);
+    const bukaUmum = !!(halamanUmum && toko && !toko.tertutup);
+    function bukaPesanan(kode, npsn) {
+        setCek({ kode, npsn });
+        setMode('pesanan');
+        history.replaceState(null, '', '?kode=' + encodeURIComponent(kode) + '&npsn=' + encodeURIComponent(npsn));
+        window.scrollTo(0, 0);
+    }
+    return (React.createElement(React.Fragment, null,
+        React.createElement(Kepala, { toko: toko }),
+        React.createElement("div", { className: "wadah" },
+            galatToko && React.createElement("div", { className: "card", style: { margin: '14px 0', color: '#991b1b' } },
+                "\u274C Layanan pemesanan belum siap: ",
+                galatToko),
+            tertutup && React.createElement(GerbangUji, { sesi: sesi, toast: toast }),
+            halamanUmum && !toko && !galatToko && React.createElement("div", { className: "card", style: { marginTop: 16, textAlign: 'center', color: 'var(--text3)' } }, "\u23F3 Memuat\u2026"),
+            bukaUmum && toko.mode_uji && sesi && (React.createElement("div", { className: "bar-pengelola", style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 14, fontSize: '.76rem', color: 'var(--text2)' } },
+                React.createElement("span", { style: { flex: 1 } },
+                    "\uD83D\uDD10 Masuk sebagai pengelola: ",
+                    React.createElement("b", null, sesi.user.email)),
+                React.createElement("a", { href: "#kasir", className: "btn btn-outline btn-sm" }, "Panel pengelola"),
+                React.createElement("button", { className: "btn btn-outline btn-sm", onClick: () => sb.auth.signOut() }, "Keluar"))),
+            bukaUmum && React.createElement(BannerUji, { toko: toko }),
+            bukaUmum && (React.createElement("div", { className: "tab" },
+                React.createElement("button", { className: mode === 'pesan' ? 'aktif' : '', onClick: () => setMode('pesan') }, "\uD83D\uDED2 Pesan baru"),
+                React.createElement("button", { className: mode === 'cek' || mode === 'pesanan' ? 'aktif' : '', onClick: () => setMode('cek') }, "\uD83D\uDD0E Cek pesanan"))),
+            bukaUmum && mode === 'pesan' && React.createElement(FormPesan, { toko: toko, toast: toast, onSelesai: bukaPesanan }),
+            bukaUmum && mode === 'cek' && React.createElement(FormCek, { onCek: bukaPesanan }),
+            bukaUmum && mode === 'pesanan' && React.createElement(HalamanPesanan, { kode: cek.kode, npsn: cek.npsn, toast: toast, onKeluar: () => setMode('cek') }),
+            mode === 'verifikasi' && React.createElement("div", { style: { marginTop: 16 } },
+                React.createElement(HalamanVerifikasi, { no: q.get('v') })),
+            mode === 'kasir' && React.createElement("div", { style: { marginTop: 16 } },
+                React.createElement(PanelKasir, { toast: toast })),
+            React.createElement("div", { style: { textAlign: 'center', fontSize: '.68rem', color: 'var(--text3)', marginTop: 28 } },
+                "SUPERMAD \u00B7 halaman pemesanan \u00B7 v",
+                VERSI,
+                mode !== 'kasir' && React.createElement(React.Fragment, null,
+                    " \u00B7 ",
+                    React.createElement("a", { href: "#kasir", style: { color: 'var(--text3)' } }, "pengelola")))),
+        toastMsg && React.createElement("div", { className: "toast", style: { background: toastMsg.jenis === 'error' ? '#fef2f2' : toastMsg.jenis === 'warning' ? '#fffbeb' : '#ecfdf5',
+                color: toastMsg.jenis === 'error' ? '#991b1b' : toastMsg.jenis === 'warning' ? '#92400e' : '#166534', border: '1px solid currentColor' } }, toastMsg.m)));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App, null));
 </script>
 </body>
 </html>
