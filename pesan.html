@@ -40,6 +40,7 @@ table.daftar th{background:var(--surface2);text-align:left;padding:8px;font-size
 table.daftar td{padding:8px;border-top:1px solid var(--border);vertical-align:top}
 .status{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:800;white-space:nowrap}
 .mono{font-family:Consolas,'Courier New',monospace}
+.hanya-cetak{display:none}
 /* ---- invoice ---- */
 .invoice{background:#fff;color:#111;width:100%;max-width:794px;margin:0 auto;padding:36px 40px;position:relative;font-size:12.5px;line-height:1.5;border:1px solid #ddd;overflow:hidden}
 .invoice h1{font-size:22px;letter-spacing:2px;color:#0f4238}
@@ -58,6 +59,10 @@ table.daftar td{padding:8px;border-top:1px solid var(--border);vertical-align:to
   .cetak-area{position:absolute;left:0;top:0;width:100%}
   .invoice{border:none;max-width:none;padding:0}
   .invoice .cap-lunas{top:-4px;right:0;font-size:15px;padding:2px 10px}
+  .hanya-cetak{display:block}
+  .tanpa-cetak{display:none !important}
+  .kas-cetak .card{box-shadow:none;border-color:#ccc}
+  .kas-cetak table.daftar{font-size:10.5px}
 }
 </style>
 </head>
@@ -67,7 +72,7 @@ table.daftar td{padding:8px;border-top:1px solid var(--border);vertical-align:to
 "use strict";
 const SUPA_URL = 'https://tniozbaqrsukkxecwidc.supabase.co';
 const SUPA_KEY = 'sb_publishable_ePzLJn5SqfTCgxUNh1qOMg_oJZwpXpd';
-const VERSI = '2026.12.19-1754';
+const VERSI = '2026.12.19-2022';
 // Sesi login pengelola disimpan terpisah dari aplikasi SUPERMAD
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, {
   auth: {
@@ -1510,6 +1515,9 @@ function Kasir({
     className: bagian === 'pesanan' ? 'aktif' : '',
     onClick: () => setBagian('pesanan')
   }, "📋 Pesanan"), /*#__PURE__*/React.createElement("button", {
+    className: bagian === 'kas' ? 'aktif' : '',
+    onClick: () => setBagian('kas')
+  }, "💰 Arus Kas"), /*#__PURE__*/React.createElement("button", {
     className: bagian === 'pantauan' ? 'aktif' : '',
     onClick: () => setBagian('pantauan')
   }, "📊 Pantauan"), /*#__PURE__*/React.createElement("button", {
@@ -1530,6 +1538,8 @@ function Kasir({
     className: "btn btn-outline btn-sm",
     onClick: () => sb.auth.signOut()
   }, "Keluar")), bagian === 'pesanan' ? /*#__PURE__*/React.createElement(DaftarPesanan, {
+    toast: toast
+  }) : bagian === 'kas' ? /*#__PURE__*/React.createElement(ArusKas, {
     toast: toast
   }) : bagian === 'pantauan' ? /*#__PURE__*/React.createElement(Pantauan, {
     toast: toast
@@ -1692,6 +1702,7 @@ function PeriksaPesanan({
   const [url, setUrl] = useState(null);
   const [catatan, setCatatan] = useState('');
   const [proses, setProses] = useState(false);
+  const [catat, setCatat] = useState(false);
   const gratis = x.jenis === 'gratis';
   useEffect(() => {
     if (!x.bukti_path) return;
@@ -1862,6 +1873,17 @@ function PeriksaPesanan({
   }, x.token), x.token_dipakai_at ? ' · dipakai ' + tglID(x.token_dipakai_at, true) + ' (berlaku s.d. ' + tglID(x.berlaku_sampai) + ')' : ' · belum dipakai', x.reg_token ? /*#__PURE__*/React.createElement(React.Fragment, null, " · token registrasi ", /*#__PURE__*/React.createElement("b", {
     className: "mono"
   }, x.reg_token)) : null, /*#__PURE__*/React.createElement("div", {
+    className: "terima-periksa",
+    style: {
+      marginTop: 8,
+      padding: '8px 10px',
+      borderRadius: 8,
+      background: x.terima_tanggal ? '#f0fdf4' : '#fffbeb'
+    }
+  }, x.terima_tanggal ? /*#__PURE__*/React.createElement(React.Fragment, null, "💰 Uang diterima ", tglID(x.terima_tanggal), " · ", x.terima_metode, " · ", /*#__PURE__*/React.createElement("b", null, rupiah(x.terima_jumlah)), x.terima_catatan ? ' · ' + x.terima_catatan : '') : /*#__PURE__*/React.createElement(React.Fragment, null, "💰 Penerimaan uang belum dikonfirmasi. Arus Kas memakai tanggal persetujuan dan total tagihan."), ' ', /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline btn-sm",
+    onClick: () => setCatat(true)
+  }, x.terima_tanggal ? 'Ubah' : 'Catat penerimaan')), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 6
     }
@@ -1874,7 +1896,1013 @@ function PeriksaPesanan({
     style: {
       fontSize: '.8rem'
     }
-  }, "Pesanan dibatalkan.")));
+  }, "Pesanan dibatalkan."), catat && /*#__PURE__*/React.createElement(FormTerima, {
+    x: x,
+    toast: toast,
+    onTutup: () => setCatat(false),
+    onTersimpan: () => {
+      setCatat(false);
+      onBerubah();
+    }
+  })));
+}
+
+// ── Arus kas: uang masuk (pembelian Paket Lengkap yang disetujui) dan uang keluar (dicatat admin) ──
+const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const METODE_BAYAR = ['Transfer bank', 'QRIS', 'Tunai', 'Lainnya'];
+const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const tglWib = iso => iso ? new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 10) : null;
+const kunciMadrasah = x => x.madrasah_id || x.npsn;
+const fungsiBelumAda = pesan => /supermad_kas_|could not find|does not exist|schema cache/i.test(pesan || '');
+// Satu baris uang masuk dari satu pesanan beli yang lunas
+function barisKas(x, semua) {
+  const tglSetuju = tglWib(x.diputuskan_at) || tglWib(x.dibuat_at);
+  const lebihDulu = semua.some(y => y.kode !== x.kode && y.status === 'lunas' && (y.jenis === 'beli' || y.jenis === 'admin') && kunciMadrasah(y) === kunciMadrasah(x) && (y.diputuskan_at || y.dibuat_at) < (x.diputuskan_at || x.dibuat_at));
+  return {
+    ...x,
+    tanggal: x.terima_tanggal || tglSetuju,
+    dicatat: !!x.terima_tanggal,
+    jumlah: x.terima_jumlah != null ? x.terima_jumlah : x.total,
+    metode: x.terima_metode || '',
+    paketTeks: (UKURAN[x.ukuran] || x.ukuran) + (lebihDulu ? ' · perpanjangan' : ' · baru')
+  };
+}
+function muatXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return new Promise((ok, gagal) => {
+    const s = document.createElement('script');
+    s.src = XLSX_URL;
+    const batas = setTimeout(() => gagal(new Error('Pustaka Excel lama dimuat')), 15000);
+    s.onload = () => {
+      clearTimeout(batas);
+      window.XLSX ? ok(window.XLSX) : gagal(new Error('XLSX tidak tersedia'));
+    };
+    s.onerror = () => {
+      clearTimeout(batas);
+      gagal(new Error('Pustaka Excel gagal dimuat'));
+    };
+    document.head.appendChild(s);
+  });
+}
+function unduhBerkas(nama, isi, jenis) {
+  const url = URL.createObjectURL(new Blob([isi], {
+    type: jenis
+  }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nama;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function FormTerima({
+  x,
+  toast,
+  onTutup,
+  onTersimpan
+}) {
+  const hariIni = tglInput(new Date());
+  const [f, setF] = useState({
+    tanggal: x.terima_tanggal || tglWib(x.diputuskan_at) || hariIni,
+    metode: x.terima_metode || 'Transfer bank',
+    jumlah: String(x.terima_jumlah != null ? x.terima_jumlah : x.total),
+    catatan: x.terima_catatan || ''
+  });
+  const [proses, setProses] = useState(false);
+  const u = (k, v) => setF(z => ({
+    ...z,
+    [k]: v
+  }));
+  const pilihan = METODE_BAYAR.includes(f.metode) ? f.metode : 'Lainnya';
+  async function simpan(hapus) {
+    if (!hapus && !f.tanggal) {
+      toast('Isi tanggal uang diterima.', 'warning');
+      return;
+    }
+    const jumlah = parseInt(String(f.jumlah).replace(/\D/g, ''), 10);
+    if (!hapus && !(jumlah > 0)) {
+      toast('Isi jumlah uang yang diterima.', 'warning');
+      return;
+    }
+    if (hapus && !confirm('Hapus catatan penerimaan ' + x.kode + '? Laporan kembali memakai tanggal persetujuan dan total tagihan.')) return;
+    setProses(true);
+    const {
+      data,
+      error
+    } = await sb.rpc('supermad_kas_catat', hapus ? {
+      p_kode: x.kode,
+      p_tanggal: null,
+      p_metode: null,
+      p_jumlah: null,
+      p_catatan: null
+    } : {
+      p_kode: x.kode,
+      p_tanggal: f.tanggal,
+      p_metode: f.metode,
+      p_jumlah: jumlah,
+      p_catatan: f.catatan
+    });
+    setProses(false);
+    if (error) {
+      toast(fungsiBelumAda(error.message) ? 'Catatan penerimaan belum bisa disimpan. Jalankan dulu supermad_kas.sql di Supabase.' : 'Gagal menyimpan: ' + error.message, 'error');
+      return;
+    }
+    if (data && data.error) {
+      toast(data.error, 'error');
+      return;
+    }
+    toast(hapus ? 'Catatan penerimaan dihapus.' : '✅ Penerimaan ' + rupiah(jumlah) + ' tercatat tanggal ' + tglID(f.tanggal) + '.' + (data && data.selisih ? ' Uang diterima ' + (data.selisih < 0 ? 'kurang ' : 'lebih ') + rupiah(Math.abs(data.selisih)) + ' dari tagihan.' : ''));
+    onTersimpan();
+  }
+  return /*#__PURE__*/React.createElement("div", {
+    onClick: onTutup,
+    style: {
+      position: 'fixed',
+      inset: 0,
+      background: 'rgba(15,23,42,.55)',
+      zIndex: 60,
+      display: 'flex',
+      alignItems: 'flex-start',
+      justifyContent: 'center',
+      overflowY: 'auto',
+      padding: '40px 12px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card form-terima",
+    onClick: e => e.stopPropagation(),
+    style: {
+      width: '100%',
+      maxWidth: 520
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      marginBottom: 6
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      flex: 1
+    }
+  }, "💰 Catat penerimaan uang"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline btn-sm",
+    onClick: onTutup
+  }, "✕")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '.8rem',
+      color: 'var(--text2)',
+      marginBottom: 12,
+      lineHeight: 1.6
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    className: "mono"
+  }, x.kode), x.invoice_no ? ' · ' + x.invoice_no : '', /*#__PURE__*/React.createElement("br", null), x.nama_madrasah, " (NPSN ", x.npsn, ") · tagihan ", /*#__PURE__*/React.createElement("b", null, rupiah(x.total))), /*#__PURE__*/React.createElement("div", {
+    className: "grid2"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "fg"
+  }, /*#__PURE__*/React.createElement("label", null, "Tanggal uang diterima"), /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: f.tanggal,
+    max: hariIni,
+    onChange: e => u('tanggal', e.target.value),
+    "aria-label": "Tanggal diterima"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "fg"
+  }, /*#__PURE__*/React.createElement("label", null, "Jumlah diterima (Rp)"), /*#__PURE__*/React.createElement("input", {
+    inputMode: "numeric",
+    value: f.jumlah,
+    onChange: e => u('jumlah', e.target.value.replace(/\D/g, '')),
+    "aria-label": "Jumlah diterima"
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "fg"
+  }, /*#__PURE__*/React.createElement("label", null, "Cara bayar"), /*#__PURE__*/React.createElement("select", {
+    value: pilihan,
+    onChange: e => u('metode', e.target.value === 'Lainnya' ? '' : e.target.value),
+    "aria-label": "Cara bayar"
+  }, METODE_BAYAR.map(m => /*#__PURE__*/React.createElement("option", {
+    key: m,
+    value: m
+  }, m))), pilihan === 'Lainnya' && /*#__PURE__*/React.createElement("input", {
+    style: {
+      marginTop: 6
+    },
+    value: f.metode,
+    maxLength: 40,
+    onChange: e => u('metode', e.target.value),
+    placeholder: "Tulis cara bayar",
+    "aria-label": "Cara bayar lain"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "fg"
+  }, /*#__PURE__*/React.createElement("label", null, "Catatan (boleh kosong)"), /*#__PURE__*/React.createElement("input", {
+    value: f.catatan,
+    maxLength: 300,
+    onChange: e => u('catatan', e.target.value),
+    placeholder: "mis. Masuk ke rekening usaha, cek mutasi 18 Des",
+    "aria-label": "Catatan penerimaan"
+  })), f.jumlah && parseInt(f.jumlah, 10) !== x.total && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '.76rem',
+      color: '#92400e',
+      marginBottom: 10
+    }
+  }, "Jumlah ini ", parseInt(f.jumlah, 10) < x.total ? 'kurang' : 'lebih', " ", rupiah(Math.abs(parseInt(f.jumlah, 10) - x.total)), " dari tagihan. Laporan memakai jumlah yang Anda catat."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary",
+    disabled: proses,
+    onClick: () => simpan(false)
+  }, proses ? '⏳ Menyimpan…' : '💾 Simpan penerimaan'), x.terima_tanggal && /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-merah",
+    disabled: proses,
+    onClick: () => simpan(true)
+  }, "Hapus catatan"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline",
+    onClick: onTutup
+  }, "Batal"))));
+}
+const KATEGORI_KELUAR = ['Domain', 'Hosting', 'Supabase', 'Langganan aplikasi lain', 'Biaya bank', 'Pajak dan perizinan', 'Promosi', 'Lainnya'];
+function FormKeluar({
+  x,
+  toast,
+  onTutup,
+  onTersimpan
+}) {
+  const hariIni = tglInput(new Date());
+  const baru = !x.id;
+  const [f, setF] = useState({
+    tanggal: x.tanggal || hariIni,
+    kategori: x.kategori || 'Domain',
+    uraian: x.uraian || '',
+    jumlah: x.jumlah ? String(x.jumlah) : '',
+    catatan: x.catatan || ''
+  });
+  const [proses, setProses] = useState(false);
+  const u = (k, v) => setF(z => ({
+    ...z,
+    [k]: v
+  }));
+  const pilihan = KATEGORI_KELUAR.includes(f.kategori) ? KATEGORI_KELUAR : [...KATEGORI_KELUAR, f.kategori];
+  async function simpan() {
+    const jumlah = parseInt(String(f.jumlah).replace(/\D/g, ''), 10);
+    if (!f.tanggal) {
+      toast('Isi tanggal pengeluaran.', 'warning');
+      return;
+    }
+    if (!f.uraian.trim()) {
+      toast('Isi uraian pengeluaran.', 'warning');
+      return;
+    }
+    if (!(jumlah > 0)) {
+      toast('Isi jumlah pengeluaran.', 'warning');
+      return;
+    }
+    setProses(true);
+    const {
+      data,
+      error
+    } = await sb.rpc('supermad_kas_keluar_simpan', {
+      p_id: x.id || null,
+      p_tanggal: f.tanggal,
+      p_kategori: f.kategori,
+      p_uraian: f.uraian,
+      p_jumlah: jumlah,
+      p_catatan: f.catatan
+    });
+    setProses(false);
+    if (error) {
+      toast(fungsiBelumAda(error.message) ? 'Uang keluar belum bisa disimpan. Jalankan dulu supermad_kas.sql di Supabase.' : 'Gagal menyimpan: ' + error.message, 'error');
+      return;
+    }
+    if (data && data.error) {
+      toast(data.error, 'error');
+      return;
+    }
+    toast('✅ Pengeluaran ' + rupiah(jumlah) + ' ' + (baru ? 'tercatat' : 'diperbarui') + ' tanggal ' + tglID(f.tanggal) + '.');
+    onTersimpan();
+  }
+  async function hapus() {
+    if (!confirm('Hapus pengeluaran "' + x.uraian + '" ' + rupiah(x.jumlah) + '?')) return;
+    setProses(true);
+    const {
+      data,
+      error
+    } = await sb.rpc('supermad_kas_keluar_hapus', {
+      p_id: x.id
+    });
+    setProses(false);
+    if (error || data && data.error) {
+      toast(data && data.error || error.message, 'error');
+      return;
+    }
+    toast('Pengeluaran dihapus.');
+    onTersimpan();
+  }
+  return /*#__PURE__*/React.createElement("div", {
+    onClick: onTutup,
+    style: {
+      position: 'fixed',
+      inset: 0,
+      background: 'rgba(15,23,42,.55)',
+      zIndex: 60,
+      display: 'flex',
+      alignItems: 'flex-start',
+      justifyContent: 'center',
+      overflowY: 'auto',
+      padding: '40px 12px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card form-keluar",
+    onClick: e => e.stopPropagation(),
+    style: {
+      width: '100%',
+      maxWidth: 520
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      marginBottom: 12
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      flex: 1
+    }
+  }, "💸 ", baru ? 'Tambah pengeluaran' : 'Ubah pengeluaran'), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline btn-sm",
+    onClick: onTutup
+  }, "✕")), /*#__PURE__*/React.createElement("div", {
+    className: "grid2"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "fg"
+  }, /*#__PURE__*/React.createElement("label", null, "Tanggal keluar"), /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: f.tanggal,
+    max: hariIni,
+    onChange: e => u('tanggal', e.target.value),
+    "aria-label": "Tanggal keluar"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "fg"
+  }, /*#__PURE__*/React.createElement("label", null, "Jumlah (Rp)"), /*#__PURE__*/React.createElement("input", {
+    inputMode: "numeric",
+    value: f.jumlah,
+    onChange: e => u('jumlah', e.target.value.replace(/\D/g, '')),
+    placeholder: "mis. 250000",
+    "aria-label": "Jumlah keluar"
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "fg"
+  }, /*#__PURE__*/React.createElement("label", null, "Kategori"), /*#__PURE__*/React.createElement("select", {
+    value: f.kategori,
+    onChange: e => u('kategori', e.target.value),
+    "aria-label": "Kategori keluar"
+  }, pilihan.map(k => /*#__PURE__*/React.createElement("option", {
+    key: k,
+    value: k
+  }, k)))), /*#__PURE__*/React.createElement("div", {
+    className: "fg"
+  }, /*#__PURE__*/React.createElement("label", null, "Uraian"), /*#__PURE__*/React.createElement("input", {
+    value: f.uraian,
+    maxLength: 200,
+    onChange: e => u('uraian', e.target.value),
+    placeholder: "mis. Perpanjangan domain supermad.my.id 1 tahun",
+    "aria-label": "Uraian keluar"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "fg"
+  }, /*#__PURE__*/React.createElement("label", null, "Catatan atau bukti (boleh kosong)"), /*#__PURE__*/React.createElement("input", {
+    value: f.catatan,
+    maxLength: 300,
+    onChange: e => u('catatan', e.target.value),
+    placeholder: "mis. No. invoice penyedia, dibayar dari rekening usaha",
+    "aria-label": "Catatan keluar"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary",
+    disabled: proses,
+    onClick: simpan
+  }, proses ? '⏳ Menyimpan…' : '💾 Simpan pengeluaran'), !baru && /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-merah",
+    disabled: proses,
+    onClick: hapus
+  }, "Hapus"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline",
+    onClick: onTutup
+  }, "Batal"))));
+}
+function ArusKas({
+  toast
+}) {
+  const [data, setData] = useState(null);
+  const [usaha, setUsaha] = useState('');
+  const [tahun, setTahun] = useState(null);
+  const [bulan, setBulan] = useState('semua');
+  const [cari, setCari] = useState('');
+  const [ikutUji, setIkutUji] = useState(false);
+  const [catat, setCatat] = useState(null);
+  const [ubahKeluar, setUbahKeluar] = useState(null);
+  async function muat() {
+    const [a, b] = await Promise.all([sb.rpc('supermad_bayar_daftar'), sb.rpc('supermad_kas_keluar_daftar')]);
+    if (a.error) {
+      toast('Gagal memuat pesanan: ' + a.error.message, 'error');
+      setData({
+        galat: a.error.message
+      });
+      return;
+    }
+    let keluar = [],
+      keluarSiap = true;
+    if (b.error) {
+      keluarSiap = false;
+      if (!fungsiBelumAda(b.error.message)) toast('Gagal memuat uang keluar: ' + b.error.message, 'error');
+    } else keluar = (b.data || []).map(k => ({
+      ...k,
+      jumlah: Number(k.jumlah)
+    }));
+    setData({
+      daftar: a.data || [],
+      keluar,
+      keluarSiap
+    });
+    sb.rpc('supermad_toko_info').then(({
+      data: t
+    }) => t && t.nama_usaha && setUsaha(t.nama_usaha));
+  }
+  useEffect(() => {
+    muat();
+  }, []);
+  if (!data) return /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, "⏳ Memuat arus kas…");
+  if (data.galat) return /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, "Arus kas belum bisa dimuat: ", data.galat, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 10
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline btn-sm",
+    onClick: muat
+  }, "🔄 Muat ulang")));
+  const semua = data.daftar;
+  const kolomSiap = semua.length === 0 || 'terima_tanggal' in semua[0];
+  const beli = semua.filter(x => (x.jenis || 'beli') === 'beli');
+  const lunasUji = beli.filter(x => x.status === 'lunas' && x.mode_uji);
+  const masuk = beli.filter(x => x.status === 'lunas' && (ikutUji || !x.mode_uji)).map(x => barisKas(x, semua));
+  const keluar = data.keluar;
+  const tunggu = beli.filter(x => (x.status === 'menunggu_bayar' || x.status === 'menunggu_verifikasi') && (ikutUji || !x.mode_uji));
+  const rp0 = {
+    admin: semua.filter(x => x.jenis === 'admin' && x.status === 'lunas').length,
+    gratis: semua.filter(x => x.jenis === 'gratis' && x.status === 'lunas').length
+  };
+  const jml = l => l.reduce((a, x) => a + (x.jumlah || 0), 0);
+  const thn = x => Number(x.tanggal.slice(0, 4)),
+    bln = x => Number(x.tanggal.slice(5, 7));
+  const tahunIni = Number(tglInput(new Date()).slice(0, 4));
+  const daftarTahun = [...new Set([tahunIni, ...masuk.map(thn), ...keluar.map(thn)])].sort((a, b) => b - a);
+  const th = tahun || daftarTahun[0];
+  const masukTh = masuk.filter(x => thn(x) === th),
+    keluarTh = keluar.filter(x => thn(x) === th);
+  const saldoAwal = jml(masuk.filter(x => thn(x) < th)) - jml(keluar.filter(x => thn(x) < th));
+  let saldo = saldoAwal;
+  const perBulan = NAMA_BULAN.map((nama, i) => {
+    const m = masukTh.filter(x => bln(x) === i + 1),
+      k = keluarTh.filter(x => bln(x) === i + 1);
+    const selisih = jml(m) - jml(k);
+    saldo += selisih;
+    return {
+      bln: i + 1,
+      nama,
+      nMasuk: m.length,
+      masuk: jml(m),
+      nKeluar: k.length,
+      keluar: jml(k),
+      selisih,
+      saldo
+    };
+  });
+  const dalamPeriode = x => bulan === 'semua' || bln(x) === bulan;
+  const masukP = masukTh.filter(dalamPeriode),
+    keluarP = keluarTh.filter(dalamPeriode);
+  const saldoAkhir = bulan === 'semua' ? perBulan[11].saldo : perBulan[bulan - 1].saldo;
+  const labelPeriode = (bulan === 'semua' ? 'Tahun ' : NAMA_BULAN[bulan - 1] + ' ') + th;
+  const kata = cari.trim().toLowerCase();
+  const cocok = (...v) => !kata || v.some(z => String(z || '').toLowerCase().includes(kata));
+  const urut = (a, b) => b.tanggal.localeCompare(a.tanggal);
+  const tampil = masukP.filter(x => cocok(x.kode, x.invoice_no, x.nama_madrasah, x.npsn, x.kabkota, x.pemesan_nama, x.metode)).sort((a, b) => urut(a, b) || b.kode.localeCompare(a.kode));
+  const tampilKeluar = keluarP.filter(x => cocok(x.kategori, x.uraian, x.catatan)).sort((a, b) => urut(a, b) || String(b.id).localeCompare(String(a.id), undefined, {
+    numeric: true
+  }));
+  const perKategori = Object.entries(tampilKeluar.reduce((a, x) => ({
+    ...a,
+    [x.kategori]: (a[x.kategori] || 0) + x.jumlah
+  }), {})).sort((a, b) => b[1] - a[1]);
+  const belumDicatat = masuk.filter(x => !x.dicatat).length;
+  const kolomMasuk = ['Tanggal masuk', 'Kode pesanan', 'No. invoice', 'NPSN', 'Madrasah', 'Jenjang', 'Kab/Kota', 'Paket', 'Cara bayar', 'Jumlah (Rp)', 'Tagihan (Rp)', 'Dikonfirmasi', 'Catatan', 'Pemesan'];
+  const isiMasuk = x => [x.tanggal, x.kode, x.invoice_no || '', x.npsn, x.nama_madrasah, x.jenjang, x.kabkota, x.paketTeks + (x.mode_uji ? ' · UJI' : ''), x.metode || (x.dicatat ? '' : 'belum dicatat'), x.jumlah, x.total, x.dicatat ? 'Ya' : 'Belum (tanggal persetujuan)', x.terima_catatan || '', x.pemesan_nama];
+  const kolomKeluar = ['Tanggal keluar', 'Kategori', 'Uraian', 'Jumlah (Rp)', 'Catatan', 'Dicatat oleh'];
+  const isiKeluar = x => [x.tanggal, x.kategori, x.uraian, x.jumlah, x.catatan || '', x.diubah_oleh || x.dibuat_oleh || ''];
+  const namaBerkas = 'arus-kas-supermad-' + th + (bulan === 'semua' ? '' : '-' + String(bulan).padStart(2, '0'));
+  const tandaUji = ikutUji ? ' (termasuk pesanan uji coba)' : '';
+  function unduhCSV() {
+    const sel = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const baris = [['Jenis', 'Tanggal', 'Kode / kategori', 'Madrasah / uraian', 'Keterangan', 'Masuk (Rp)', 'Keluar (Rp)'], ...tampil.map(x => ['Masuk', x.tanggal, x.kode, x.nama_madrasah + ' (NPSN ' + x.npsn + ')', x.paketTeks + (x.metode ? ' · ' + x.metode : ''), x.jumlah, '']), ...tampilKeluar.map(x => ['Keluar', x.tanggal, x.kategori, x.uraian, x.catatan || '', '', x.jumlah]), ['Jumlah', '', '', '', '', jml(tampil), jml(tampilKeluar)]];
+    unduhBerkas(namaBerkas + '.csv', '\ufeff' + baris.map(b => b.map(sel).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+  }
+  async function unduhExcel() {
+    try {
+      const X = await muatXLSX();
+      const wb = X.utils.book_new();
+      const judul = [['Arus Kas SUPERMAD' + (usaha ? ' — ' + usaha : '')], ['Periode: ' + labelPeriode + tandaUji], []];
+      const ws1 = X.utils.aoa_to_sheet([...judul, kolomMasuk, ...tampil.map(isiMasuk), [], ['Jumlah', '', '', '', '', '', '', '', '', jml(tampil)]]);
+      ws1['!cols'] = [12, 18, 22, 10, 30, 8, 18, 26, 14, 14, 14, 22, 30, 20].map(wch => ({
+        wch
+      }));
+      X.utils.book_append_sheet(wb, ws1, 'Uang masuk');
+      const ws2 = X.utils.aoa_to_sheet([...judul, kolomKeluar, ...tampilKeluar.map(isiKeluar), [], ['Jumlah', '', '', jml(tampilKeluar)]]);
+      ws2['!cols'] = [12, 22, 40, 14, 34, 24].map(wch => ({
+        wch
+      }));
+      X.utils.book_append_sheet(wb, ws2, 'Uang keluar');
+      const ws3 = X.utils.aoa_to_sheet([judul[0], ['Tahun ' + th + tandaUji], [], ['Bulan', 'Masuk (Rp)', 'Keluar (Rp)', 'Selisih (Rp)', 'Saldo (Rp)'], ['Saldo awal', '', '', '', saldoAwal], ...perBulan.map(b => [b.nama, b.masuk, b.keluar, b.selisih, b.saldo]), ['Jumlah', jml(masukTh), jml(keluarTh), jml(masukTh) - jml(keluarTh), perBulan[11].saldo]]);
+      ws3['!cols'] = [{
+        wch: 14
+      }, {
+        wch: 16
+      }, {
+        wch: 16
+      }, {
+        wch: 16
+      }, {
+        wch: 16
+      }];
+      X.utils.book_append_sheet(wb, ws3, 'Per bulan ' + th);
+      X.writeFile(wb, namaBerkas + '.xlsx');
+    } catch (e) {
+      toast('Excel belum bisa dibuat (' + e.message + '). Diunduh sebagai CSV, bisa dibuka di Excel.', 'warning');
+      unduhCSV();
+    }
+  }
+  const selisihP = jml(masukP) - jml(keluarP);
+  const warnaRp = v => v < 0 ? '#b91c1c' : 'inherit';
+  const kotak = [['💰 Uang masuk ' + labelPeriode, rupiah(jml(masukP)), masukP.length + ' transaksi', '#166534'], ['💸 Uang keluar ' + labelPeriode, rupiah(jml(keluarP)), keluarP.length + ' pengeluaran', '#b91c1c'], ['⚖️ Selisih ' + labelPeriode, rupiah(selisihP), 'masuk dikurangi keluar', selisihP < 0 ? '#b91c1c' : 'var(--p3)'], ['🏦 Saldo akhir ' + labelPeriode, rupiah(saldoAkhir), 'sejak awal pencatatan', saldoAkhir < 0 ? '#b91c1c' : '#1d4ed8'], ['⏳ Menunggu pembayaran', rupiah(tunggu.reduce((a, x) => a + x.total, 0)), tunggu.length + ' pesanan, belum masuk kas', '#b45309']];
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "cetak-area kas-cetak"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "hanya-cetak",
+    style: {
+      marginBottom: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '1.1rem',
+      fontWeight: 900
+    }
+  }, "Laporan Arus Kas SUPERMAD"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '.82rem'
+    }
+  }, usaha ? usaha + ' · ' : '', "Periode ", labelPeriode, tandaUji, " · dicetak ", tglID(tglInput(new Date())))), /*#__PURE__*/React.createElement("div", {
+    className: "tanpa-cetak",
+    style: {
+      display: 'flex',
+      gap: 8,
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      marginBottom: 12
+    }
+  }, /*#__PURE__*/React.createElement("select", {
+    value: th,
+    onChange: e => {
+      setTahun(Number(e.target.value));
+      setBulan('semua');
+    },
+    "aria-label": "Tahun kas",
+    style: {
+      width: 'auto'
+    }
+  }, daftarTahun.map(t => /*#__PURE__*/React.createElement("option", {
+    key: t,
+    value: t
+  }, t, " · masuk ", rupiah(jml(masuk.filter(x => thn(x) === t))), " · keluar ", rupiah(jml(keluar.filter(x => thn(x) === t)))))), /*#__PURE__*/React.createElement("select", {
+    value: bulan,
+    onChange: e => setBulan(e.target.value === 'semua' ? 'semua' : Number(e.target.value)),
+    "aria-label": "Bulan kas",
+    style: {
+      width: 'auto'
+    }
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "semua"
+  }, "Semua bulan"), NAMA_BULAN.map((n, i) => /*#__PURE__*/React.createElement("option", {
+    key: n,
+    value: i + 1
+  }, n))), /*#__PURE__*/React.createElement("input", {
+    value: cari,
+    onChange: e => setCari(e.target.value),
+    placeholder: "Cari madrasah, kode, uraian",
+    "aria-label": "Cari arus kas",
+    style: {
+      width: 220
+    }
+  }), /*#__PURE__*/React.createElement("label", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 6,
+      margin: 0,
+      fontWeight: 600,
+      cursor: 'pointer'
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: ikutUji,
+    onChange: e => setIkutUji(e.target.checked),
+    style: {
+      width: 'auto'
+    },
+    "aria-label": "Hitung pesanan uji coba"
+  }), "Hitung pesanan uji coba (", lunasUji.length, ")"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1
+    }
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline btn-sm",
+    onClick: unduhExcel,
+    disabled: !masukP.length && !keluarP.length
+  }, "⬇️ Unduh Excel"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline btn-sm",
+    onClick: () => window.print()
+  }, "🖨️ Cetak"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline btn-sm",
+    onClick: muat
+  }, "🔄 Muat ulang")), ikutUji && /*#__PURE__*/React.createElement("div", {
+    className: "card tanpa-cetak",
+    style: {
+      background: '#fffbeb',
+      borderColor: '#fcd34d',
+      fontSize: '.78rem',
+      padding: '8px 12px',
+      marginBottom: 10
+    }
+  }, "Pesanan uji coba ikut dihitung agar laporan bisa dicoba. Matikan centang ini untuk laporan uang masuk yang sebenarnya."), /*#__PURE__*/React.createElement("div", {
+    className: "ringkas-kas",
+    style: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))',
+      gap: 10,
+      marginBottom: 14
+    }
+  }, kotak.map(([l, v, s, c]) => /*#__PURE__*/React.createElement("div", {
+    key: l,
+    className: "card",
+    style: {
+      padding: '10px 12px',
+      borderTop: '3px solid ' + c
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '.72rem',
+      color: 'var(--text2)',
+      fontWeight: 700
+    }
+  }, l), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '1.12rem',
+      fontWeight: 900,
+      color: c,
+      margin: '2px 0'
+    }
+  }, v), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '.7rem',
+      color: 'var(--text3)'
+    }
+  }, s)))), /*#__PURE__*/React.createElement("div", {
+    className: "card",
+    style: {
+      padding: 0,
+      overflowX: 'auto',
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '10px 12px',
+      fontWeight: 800,
+      fontSize: '.86rem'
+    }
+  }, "Per bulan, tahun ", th), /*#__PURE__*/React.createElement("table", {
+    className: "daftar tabel-kas-bulan"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Bulan"), /*#__PURE__*/React.createElement("th", {
+    style: {
+      textAlign: 'right'
+    }
+  }, "Masuk"), /*#__PURE__*/React.createElement("th", {
+    style: {
+      textAlign: 'right'
+    }
+  }, "Keluar"), /*#__PURE__*/React.createElement("th", {
+    style: {
+      textAlign: 'right'
+    }
+  }, "Selisih"), /*#__PURE__*/React.createElement("th", {
+    style: {
+      textAlign: 'right'
+    }
+  }, "Saldo"))), /*#__PURE__*/React.createElement("tbody", null, /*#__PURE__*/React.createElement("tr", {
+    style: {
+      color: 'var(--text2)'
+    }
+  }, /*#__PURE__*/React.createElement("td", null, "Saldo awal ", th), /*#__PURE__*/React.createElement("td", null), /*#__PURE__*/React.createElement("td", null), /*#__PURE__*/React.createElement("td", null), /*#__PURE__*/React.createElement("td", {
+    style: {
+      textAlign: 'right',
+      color: warnaRp(saldoAwal)
+    }
+  }, rupiah(saldoAwal))), perBulan.map(b => /*#__PURE__*/React.createElement("tr", {
+    key: b.bln,
+    onClick: () => setBulan(bulan === b.bln ? 'semua' : b.bln),
+    style: {
+      cursor: 'pointer',
+      background: bulan === b.bln ? '#ecfdf5' : undefined
+    }
+  }, /*#__PURE__*/React.createElement("td", null, b.nama), /*#__PURE__*/React.createElement("td", {
+    style: {
+      textAlign: 'right'
+    }
+  }, b.masuk ? /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: '#166534'
+    }
+  }, rupiah(b.masuk)) : '—'), /*#__PURE__*/React.createElement("td", {
+    style: {
+      textAlign: 'right'
+    }
+  }, b.keluar ? /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: '#b91c1c'
+    }
+  }, rupiah(b.keluar)) : '—'), /*#__PURE__*/React.createElement("td", {
+    style: {
+      textAlign: 'right',
+      color: warnaRp(b.selisih)
+    }
+  }, b.masuk || b.keluar ? rupiah(b.selisih) : '—'), /*#__PURE__*/React.createElement("td", {
+    style: {
+      textAlign: 'right',
+      color: b.saldo < 0 ? '#b91c1c' : 'var(--text2)'
+    }
+  }, rupiah(b.saldo)))), /*#__PURE__*/React.createElement("tr", {
+    style: {
+      fontWeight: 800
+    }
+  }, /*#__PURE__*/React.createElement("td", null, "Jumlah ", th), /*#__PURE__*/React.createElement("td", {
+    style: {
+      textAlign: 'right'
+    }
+  }, rupiah(jml(masukTh))), /*#__PURE__*/React.createElement("td", {
+    style: {
+      textAlign: 'right'
+    }
+  }, rupiah(jml(keluarTh))), /*#__PURE__*/React.createElement("td", {
+    style: {
+      textAlign: 'right',
+      color: warnaRp(jml(masukTh) - jml(keluarTh))
+    }
+  }, rupiah(jml(masukTh) - jml(keluarTh))), /*#__PURE__*/React.createElement("td", {
+    style: {
+      textAlign: 'right'
+    }
+  }, rupiah(perBulan[11].saldo)))))), /*#__PURE__*/React.createElement("div", {
+    className: "card",
+    style: {
+      padding: 0,
+      overflowX: 'auto',
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '10px 12px',
+      fontWeight: 800,
+      fontSize: '.86rem'
+    }
+  }, "💰 Rincian uang masuk · ", labelPeriode), /*#__PURE__*/React.createElement("table", {
+    className: "daftar tabel-kas"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Tanggal masuk"), /*#__PURE__*/React.createElement("th", null, "Pesanan"), /*#__PURE__*/React.createElement("th", null, "Madrasah"), /*#__PURE__*/React.createElement("th", null, "Paket"), /*#__PURE__*/React.createElement("th", null, "Cara bayar"), /*#__PURE__*/React.createElement("th", {
+    style: {
+      textAlign: 'right'
+    }
+  }, "Jumlah"), /*#__PURE__*/React.createElement("th", {
+    className: "tanpa-cetak"
+  }))), /*#__PURE__*/React.createElement("tbody", null, tampil.map(x => /*#__PURE__*/React.createElement("tr", {
+    key: x.kode
+  }, /*#__PURE__*/React.createElement("td", {
+    style: {
+      whiteSpace: 'nowrap'
+    }
+  }, tglID(x.tanggal), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '.68rem',
+      color: x.dicatat ? '#166534' : '#92400e'
+    }
+  }, x.dicatat ? '✓ dikonfirmasi' : 'tanggal persetujuan')), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("b", {
+    className: "mono"
+  }, x.kode), x.mode_uji && /*#__PURE__*/React.createElement("span", {
+    className: "status",
+    style: {
+      color: '#b91c1c',
+      background: '#fef2f2',
+      marginLeft: 4
+    }
+  }, "UJI"), x.invoice_no && /*#__PURE__*/React.createElement("div", {
+    className: "mono",
+    style: {
+      fontSize: '.66rem',
+      color: 'var(--text3)'
+    }
+  }, x.invoice_no)), /*#__PURE__*/React.createElement("td", null, x.nama_madrasah, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: 'var(--text3)',
+      fontSize: '.7rem'
+    }
+  }, "NPSN ", x.npsn, " · ", x.kabkota)), /*#__PURE__*/React.createElement("td", {
+    style: {
+      fontSize: '.74rem'
+    }
+  }, x.paketTeks), /*#__PURE__*/React.createElement("td", {
+    style: {
+      fontSize: '.74rem'
+    }
+  }, x.metode || '—', x.terima_catatan && /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: 'var(--text3)',
+      fontSize: '.68rem'
+    }
+  }, x.terima_catatan)), /*#__PURE__*/React.createElement("td", {
+    style: {
+      textAlign: 'right',
+      whiteSpace: 'nowrap'
+    }
+  }, /*#__PURE__*/React.createElement("b", null, rupiah(x.jumlah)), x.jumlah !== x.total && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '.66rem',
+      color: '#92400e'
+    }
+  }, "tagihan ", rupiah(x.total))), /*#__PURE__*/React.createElement("td", {
+    className: "tanpa-cetak"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline btn-sm",
+    onClick: () => setCatat(x)
+  }, x.dicatat ? 'Ubah' : 'Catat')))), !tampil.length && /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+    colSpan: "7",
+    style: {
+      textAlign: 'center',
+      color: 'var(--text3)',
+      padding: 20
+    }
+  }, "Belum ada uang masuk pada ", labelPeriode, ".")), tampil.length > 0 && /*#__PURE__*/React.createElement("tr", {
+    style: {
+      fontWeight: 800
+    }
+  }, /*#__PURE__*/React.createElement("td", {
+    colSpan: "5"
+  }, "Jumlah (", tampil.length, " transaksi)"), /*#__PURE__*/React.createElement("td", {
+    style: {
+      textAlign: 'right'
+    }
+  }, rupiah(jml(tampil))), /*#__PURE__*/React.createElement("td", {
+    className: "tanpa-cetak"
+  }))))), /*#__PURE__*/React.createElement("div", {
+    className: "card",
+    style: {
+      padding: 0,
+      overflowX: 'auto'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '10px 12px',
+      display: 'flex',
+      gap: 8,
+      alignItems: 'center',
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: '.86rem',
+      flex: '1 1 auto'
+    }
+  }, "💸 Rincian uang keluar · ", labelPeriode), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary btn-sm tanpa-cetak",
+    disabled: !data.keluarSiap,
+    onClick: () => setUbahKeluar({})
+  }, "+ Tambah pengeluaran")), !data.keluarSiap ? /*#__PURE__*/React.createElement("div", {
+    className: "tanpa-cetak",
+    style: {
+      padding: '0 12px 14px',
+      fontSize: '.8rem',
+      color: '#991b1b'
+    }
+  }, "Tabel uang keluar belum ada. Jalankan supermad_kas.sql di Supabase, lalu tekan Muat ulang.") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("table", {
+    className: "daftar tabel-keluar"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Tanggal keluar"), /*#__PURE__*/React.createElement("th", null, "Kategori"), /*#__PURE__*/React.createElement("th", null, "Uraian"), /*#__PURE__*/React.createElement("th", {
+    style: {
+      textAlign: 'right'
+    }
+  }, "Jumlah"), /*#__PURE__*/React.createElement("th", {
+    className: "tanpa-cetak"
+  }))), /*#__PURE__*/React.createElement("tbody", null, tampilKeluar.map(x => /*#__PURE__*/React.createElement("tr", {
+    key: x.id
+  }, /*#__PURE__*/React.createElement("td", {
+    style: {
+      whiteSpace: 'nowrap'
+    }
+  }, tglID(x.tanggal)), /*#__PURE__*/React.createElement("td", {
+    style: {
+      fontSize: '.76rem'
+    }
+  }, x.kategori), /*#__PURE__*/React.createElement("td", null, x.uraian, x.catatan && /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: 'var(--text3)',
+      fontSize: '.68rem'
+    }
+  }, x.catatan)), /*#__PURE__*/React.createElement("td", {
+    style: {
+      textAlign: 'right',
+      whiteSpace: 'nowrap'
+    }
+  }, /*#__PURE__*/React.createElement("b", null, rupiah(x.jumlah))), /*#__PURE__*/React.createElement("td", {
+    className: "tanpa-cetak"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline btn-sm",
+    onClick: () => setUbahKeluar(x)
+  }, "Ubah")))), !tampilKeluar.length && /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+    colSpan: "5",
+    style: {
+      textAlign: 'center',
+      color: 'var(--text3)',
+      padding: 20
+    }
+  }, "Belum ada uang keluar pada ", labelPeriode, ".")), tampilKeluar.length > 0 && /*#__PURE__*/React.createElement("tr", {
+    style: {
+      fontWeight: 800
+    }
+  }, /*#__PURE__*/React.createElement("td", {
+    colSpan: "3"
+  }, "Jumlah (", tampilKeluar.length, " pengeluaran)"), /*#__PURE__*/React.createElement("td", {
+    style: {
+      textAlign: 'right'
+    }
+  }, rupiah(jml(tampilKeluar))), /*#__PURE__*/React.createElement("td", {
+    className: "tanpa-cetak"
+  })))), perKategori.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "kategori-keluar",
+    style: {
+      padding: '8px 12px',
+      fontSize: '.74rem',
+      color: 'var(--text2)'
+    }
+  }, "Per kategori: ", perKategori.map(([k, v]) => k + ' ' + rupiah(v)).join(' · ')))), /*#__PURE__*/React.createElement("div", {
+    className: "catatan-kas",
+    style: {
+      fontSize: '.72rem',
+      color: 'var(--text3)',
+      marginTop: 8,
+      lineHeight: 1.6
+    }
+  }, "Uang masuk = pembelian Paket Lengkap yang sudah disetujui. Tanggal dan jumlah memakai catatan penerimaan bila sudah dikonfirmasi; bila belum, memakai tanggal persetujuan dan total tagihan (termasuk kode unik). Uang keluar dicatat sendiri oleh admin. Saldo dihitung sejak catatan pertama. Tidak dihitung sebagai uang masuk: ", rp0.admin, " penetapan admin Rp0, ", rp0.gratis, " daftar gratis Rp0", ikutUji ? '' : ', dan ' + lunasUji.length + ' pesanan uji coba (' + rupiah(lunasUji.reduce((a, x) => a + x.total, 0)) + ')', ".", belumDicatat > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, " ", /*#__PURE__*/React.createElement("b", {
+    className: "tanpa-cetak",
+    style: {
+      color: '#92400e'
+    }
+  }, belumDicatat, " transaksi masuk belum dikonfirmasi; tekan Catat setelah mencocokkan mutasi rekening.")), !kolomSiap && /*#__PURE__*/React.createElement(React.Fragment, null, " ", /*#__PURE__*/React.createElement("b", {
+    className: "tanpa-cetak",
+    style: {
+      color: '#991b1b'
+    }
+  }, "Kolom catatan penerimaan belum ada: jalankan supermad_kas.sql di Supabase agar tombol Catat bisa menyimpan.")))), catat && /*#__PURE__*/React.createElement(FormTerima, {
+    x: catat,
+    toast: toast,
+    onTutup: () => setCatat(null),
+    onTersimpan: () => {
+      setCatat(null);
+      muat();
+    }
+  }), ubahKeluar && /*#__PURE__*/React.createElement(FormKeluar, {
+    x: ubahKeluar,
+    toast: toast,
+    onTutup: () => setUbahKeluar(null),
+    onTersimpan: () => {
+      setUbahKeluar(null);
+      muat();
+    }
+  }));
 }
 
 // ── Tetapkan Paket Lengkap tanpa bayar (khusus admin) ────────
