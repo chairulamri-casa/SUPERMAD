@@ -67,7 +67,7 @@ table.daftar td{padding:8px;border-top:1px solid var(--border);vertical-align:to
 "use strict";
 const SUPA_URL = 'https://tniozbaqrsukkxecwidc.supabase.co';
 const SUPA_KEY = 'sb_publishable_ePzLJn5SqfTCgxUNh1qOMg_oJZwpXpd';
-const VERSI = '2026.12.17-2055';
+const VERSI = '2026.12.19-1754';
 // Sesi login pengelola disimpan terpisah dari aplikasi SUPERMAD
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, {
   auth: {
@@ -225,7 +225,7 @@ function Kepala({
       justifyContent: 'center',
       fontSize: '1.3rem'
     }
-  }, "\uD83D\uDCCB"), /*#__PURE__*/React.createElement("div", {
+  }, "📋"), /*#__PURE__*/React.createElement("div", {
     style: {
       flex: 1,
       minWidth: 0
@@ -235,7 +235,7 @@ function Kepala({
       fontWeight: 900,
       fontSize: '1.05rem'
     }
-  }, "SUPERMAD \xB7 Paket Lengkap"), /*#__PURE__*/React.createElement("div", {
+  }, "SUPERMAD · Paket Lengkap"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: '.72rem',
       opacity: .75
@@ -248,7 +248,7 @@ function Kepala({
       fontWeight: 700,
       textDecoration: 'none'
     }
-  }, "\u2190 Ke SUPERMAD")));
+  }, "← Ke SUPERMAD")));
 }
 function BannerUji({
   toko
@@ -265,7 +265,7 @@ function BannerUji({
       margin: '14px 0',
       lineHeight: 1.6
     }
-  }, "\uD83E\uDDEA ", /*#__PURE__*/React.createElement("b", null, "MODE UJI COBA."), " Halaman ini hanya terbuka untuk pengelola dan belum melayani pembayaran sungguhan. Invoice yang terbit bertanda ", /*#__PURE__*/React.createElement("b", null, " \"CONTOH \u2014 BELUM BERLAKU\""), " dan bukan bukti transaksi sah. Jangan melakukan transfer.");
+  }, "🧪 ", /*#__PURE__*/React.createElement("b", null, "MODE UJI COBA."), " Halaman ini hanya terbuka untuk pengelola dan belum melayani pembayaran sungguhan. Invoice yang terbit bertanda ", /*#__PURE__*/React.createElement("b", null, " \"CONTOH — BELUM BERLAKU\""), " dan bukan bukti transaksi sah. Jangan melakukan transfer.");
 }
 
 // ── Formulir pesanan ─────────────────────────────────────────
@@ -370,7 +370,7 @@ function FormPesan({
       fontSize: '1rem',
       marginBottom: 6
     }
-  }, "Harga Paket Lengkap \u2014 berlaku ", masa, " hari"), /*#__PURE__*/React.createElement("div", {
+  }, "Harga Paket Lengkap — berlaku ", masa, " hari"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
       gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))',
@@ -403,7 +403,7 @@ function FormPesan({
       marginTop: 8,
       lineHeight: 1.6
     }
-  }, "Masa ", masa, " hari dihitung sejak token diaktifkan di SUPERMAD. Perpanjangan sebelum habis disambung dari tanggal habis, jadi tidak ada hari yang hilang. Paket Lengkap membuka: \uD83D\uDCE4 Ekspor nilai ke RDM, \uD83C\uDFAF Pantauan TP, \uD83D\uDCC8 Kepatuhan Guru & Piagam, \uD83D\uDCE3 Pengingat Guru, Laporan Eksekutif, Grafik, Program & Laporan, Portofolio, serta Analisis Asesmen/Instrumen. ", /*#__PURE__*/React.createElement("b", null, "Paket Dasar tetap gratis."), toko && toko.gratis_buka && /*#__PURE__*/React.createElement(React.Fragment, null, " Madrasah baru dapat mencoba semua fitur Lengkap ", /*#__PURE__*/React.createElement("b", null, "gratis ", masaGratis, " hari"), " lewat Daftar Gratis."))), /*#__PURE__*/React.createElement("form", {
+  }, "Masa ", masa, " hari dihitung sejak token diaktifkan di SUPERMAD. Perpanjangan sebelum habis disambung dari tanggal habis, jadi tidak ada hari yang hilang. Paket Lengkap membuka: 📤 Ekspor nilai ke RDM, 🎯 Pantauan TP, 📈 Kepatuhan Guru & Piagam, 📣 Pengingat Guru, Laporan Eksekutif, Grafik, Program & Laporan, Portofolio, serta Analisis Asesmen/Instrumen. ", /*#__PURE__*/React.createElement("b", null, "Paket Dasar tetap gratis."), toko && toko.gratis_buka && /*#__PURE__*/React.createElement(React.Fragment, null, " Madrasah baru dapat mencoba semua fitur Lengkap ", /*#__PURE__*/React.createElement("b", null, "gratis ", masaGratis, " hari"), " lewat Daftar Gratis."))), /*#__PURE__*/React.createElement("form", {
     className: "card",
     onSubmit: simpan
   }, /*#__PURE__*/React.createElement("div", {
@@ -413,7 +413,7 @@ function FormPesan({
       fontSize: '1rem',
       marginBottom: 12
     }
-  }, "\uD83D\uDED2 Formulir Pesanan"), /*#__PURE__*/React.createElement("div", {
+  }, "🛒 Formulir Pesanan"), /*#__PURE__*/React.createElement("div", {
     className: "fg"
   }, /*#__PURE__*/React.createElement("label", null, "NPSN madrasah *"), /*#__PURE__*/React.createElement("input", {
     value: f.npsn,
@@ -434,7 +434,7 @@ function FormPesan({
       fontSize: '.8rem',
       color: 'var(--text3)'
     }
-  }, "\u23F3 Memeriksa NPSN\u2026"), galatM && /*#__PURE__*/React.createElement("div", {
+  }, "⏳ Memeriksa NPSN…"), galatM && /*#__PURE__*/React.createElement("div", {
     className: "fg galat-npsn",
     style: {
       padding: '10px 12px',
@@ -444,7 +444,7 @@ function FormPesan({
       color: '#991b1b',
       fontSize: '.82rem'
     }
-  }, "\u274C ", galatM), m && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  }, "❌ ", galatM), m && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "fg data-madrasah",
     style: {
       padding: '10px 12px',
@@ -512,7 +512,7 @@ function FormPesan({
       fontWeight: 700,
       marginTop: 4
     }
-  }, UKURAN[uk], " \xB7 ", rupiah(harga))), /*#__PURE__*/React.createElement("div", {
+  }, UKURAN[uk], " · ", rupiah(harga))), /*#__PURE__*/React.createElement("div", {
     className: "grid2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "fg"
@@ -635,21 +635,21 @@ function HalamanPesanan({
     style: {
       color: '#991b1b'
     }
-  }, "\u274C ", galat, /*#__PURE__*/React.createElement("div", {
+  }, "❌ ", galat, /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 10
     }
   }, /*#__PURE__*/React.createElement("button", {
     className: "btn btn-outline btn-sm",
     onClick: onKeluar
-  }, "\u2190 Kembali")));
+  }, "← Kembali")));
   if (!p) return /*#__PURE__*/React.createElement("div", {
     className: "card",
     style: {
       textAlign: 'center',
       color: 'var(--text3)'
     }
-  }, "\u23F3 Memuat pesanan\u2026");
+  }, "⏳ Memuat pesanan…");
   const gratis = p.jenis === 'gratis';
   const bisaUnggah = !gratis && ['menunggu_bayar', 'menunggu_verifikasi', 'ditolak'].includes(p.status);
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
@@ -693,7 +693,7 @@ function HalamanPesanan({
       color: 'var(--text2)',
       marginTop: 2
     }
-  }, p.nama_madrasah, " \xB7 NPSN ", p.npsn, " \xB7 ", gratis ? 'Daftar Gratis ' + p.masa_hari + ' hari' : 'Paket Lengkap ' + p.masa_hari + ' hari')), /*#__PURE__*/React.createElement(Status, {
+  }, p.nama_madrasah, " · NPSN ", p.npsn, " · ", gratis ? 'Daftar Gratis ' + p.masa_hari + ' hari' : 'Paket Lengkap ' + p.masa_hari + ' hari')), /*#__PURE__*/React.createElement(Status, {
     s: p.status,
     j: p.jenis
   })), /*#__PURE__*/React.createElement("div", {
@@ -718,7 +718,7 @@ function HalamanPesanan({
       fontSize: '.84rem',
       lineHeight: 1.6
     }
-  }, "\u23F3 Pendaftaran gratis sudah kami terima dan menunggu persetujuan admin SUPERMAD. Tidak ada pembayaran. Muat ulang halaman ini untuk melihat status terbaru. Setelah disetujui, semua fitur Lengkap terbuka ", p.masa_hari, " hari sejak tanggal persetujuan."), gratis && p.status === 'ditolak' && /*#__PURE__*/React.createElement("div", {
+  }, "⏳ Pendaftaran gratis sudah kami terima dan menunggu persetujuan admin SUPERMAD. Tidak ada pembayaran. Muat ulang halaman ini untuk melihat status terbaru. Setelah disetujui, semua fitur Lengkap terbuka ", p.masa_hari, " hari sejak tanggal persetujuan."), gratis && p.status === 'ditolak' && /*#__PURE__*/React.createElement("div", {
     className: "card",
     style: {
       marginBottom: 14,
@@ -727,7 +727,7 @@ function HalamanPesanan({
       color: '#991b1b',
       fontSize: '.84rem'
     }
-  }, "\u274C Pendaftaran gratis belum dapat disetujui.", p.catatan_admin ? /*#__PURE__*/React.createElement(React.Fragment, null, " Catatan: ", /*#__PURE__*/React.createElement("b", null, p.catatan_admin)) : null), !gratis && p.status !== 'lunas' && /*#__PURE__*/React.createElement("div", {
+  }, "❌ Pendaftaran gratis belum dapat disetujui.", p.catatan_admin ? /*#__PURE__*/React.createElement(React.Fragment, null, " Catatan: ", /*#__PURE__*/React.createElement("b", null, p.catatan_admin)) : null), !gratis && p.status !== 'lunas' && /*#__PURE__*/React.createElement("div", {
     className: "card",
     style: {
       marginBottom: 14
@@ -738,7 +738,7 @@ function HalamanPesanan({
       color: 'var(--p3)',
       marginBottom: 8
     }
-  }, "\uD83D\uDCB3 Instruksi pembayaran"), /*#__PURE__*/React.createElement("div", {
+  }, "💳 Instruksi pembayaran"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: '.84rem',
       lineHeight: 1.8
@@ -790,7 +790,7 @@ function HalamanPesanan({
       color: '#991b1b',
       fontSize: '.84rem'
     }
-  }, "\u274C Bukti pembayaran sebelumnya belum dapat kami terima.", p.catatan_admin ? /*#__PURE__*/React.createElement(React.Fragment, null, " Catatan: ", /*#__PURE__*/React.createElement("b", null, p.catatan_admin)) : null, " Silakan unggah bukti yang benar."), !gratis && p.status === 'menunggu_verifikasi' && /*#__PURE__*/React.createElement("div", {
+  }, "❌ Bukti pembayaran sebelumnya belum dapat kami terima.", p.catatan_admin ? /*#__PURE__*/React.createElement(React.Fragment, null, " Catatan: ", /*#__PURE__*/React.createElement("b", null, p.catatan_admin)) : null, " Silakan unggah bukti yang benar."), !gratis && p.status === 'menunggu_verifikasi' && /*#__PURE__*/React.createElement("div", {
     className: "card",
     style: {
       marginBottom: 14,
@@ -800,7 +800,7 @@ function HalamanPesanan({
       fontSize: '.84rem',
       lineHeight: 1.6
     }
-  }, "\u23F3 Bukti pembayaran sudah kami terima dan sedang diperiksa (biasanya 1\xD724 jam hari kerja). Muat ulang halaman ini untuk melihat status terbaru. Setelah disetujui, invoice, token aktivasi, dan data masuk SUPERMAD muncul di halaman ini."), bisaUnggah && /*#__PURE__*/React.createElement("div", {
+  }, "⏳ Bukti pembayaran sudah kami terima dan sedang diperiksa (biasanya 1×24 jam hari kerja). Muat ulang halaman ini untuk melihat status terbaru. Setelah disetujui, invoice, token aktivasi, dan data masuk SUPERMAD muncul di halaman ini."), bisaUnggah && /*#__PURE__*/React.createElement("div", {
     className: "card",
     style: {
       marginBottom: 14
@@ -811,7 +811,7 @@ function HalamanPesanan({
       color: 'var(--p3)',
       marginBottom: 6
     }
-  }, "\uD83D\uDCE4 ", p.bukti_ada ? 'Ganti bukti pembayaran' : 'Unggah bukti pembayaran'), /*#__PURE__*/React.createElement("div", {
+  }, "📤 ", p.bukti_ada ? 'Ganti bukti pembayaran' : 'Unggah bukti pembayaran'), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: '.78rem',
       color: 'var(--text2)',
@@ -843,7 +843,7 @@ function HalamanPesanan({
   })), /*#__PURE__*/React.createElement("button", {
     className: "btn btn-outline btn-sm",
     onClick: onKeluar
-  }, "\u2190 Pesanan lain"));
+  }, "← Pesanan lain"));
 }
 function AksesMasuk({
   p,
@@ -861,7 +861,7 @@ function AksesMasuk({
       color: 'var(--p3)',
       marginBottom: 8
     }
-  }, "\uD83D\uDD11 Data masuk SUPERMAD"), /*#__PURE__*/React.createElement("table", {
+  }, "🔑 Data masuk SUPERMAD"), /*#__PURE__*/React.createElement("table", {
     style: {
       fontSize: '.86rem',
       lineHeight: 1.9
@@ -916,7 +916,7 @@ function AksesMasuk({
       verticalAlign: 'middle'
     },
     onClick: () => salin(a.kode_daftar, toast)
-  }, "Salin")), "Buka SUPERMAD \u2192 ", /*#__PURE__*/React.createElement("b", null, "\uD83D\uDCDD Daftar Akun Operator"), " \u2192 isi token registrasi ini \u2192 lengkapi nama, username, dan kata sandi. Setelah itu masuk dengan NPSN dan kode akses di atas, lalu pilih akun Anda. Token ini hanya bisa dipakai sekali.") : a.punya_akun ? /*#__PURE__*/React.createElement("div", {
+  }, "Salin")), "Buka SUPERMAD → ", /*#__PURE__*/React.createElement("b", null, "📝 Daftar Akun Operator"), " → isi token registrasi ini → lengkapi nama, username, dan kata sandi. Setelah itu masuk dengan NPSN dan kode akses di atas, lalu pilih akun Anda. Token ini hanya bisa dipakai sekali.") : a.punya_akun ? /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: '.76rem',
       color: 'var(--text2)',
@@ -947,7 +947,7 @@ function LunasGratis({
       color: '#5b21b6',
       fontSize: '1rem'
     }
-  }, "\u2705 Pendaftaran gratis disetujui"), /*#__PURE__*/React.createElement("div", {
+  }, "✅ Pendaftaran gratis disetujui"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: '.82rem',
       color: '#4c1d95',
@@ -976,7 +976,7 @@ function Lunas({
       color: '#166534',
       fontSize: '1rem'
     }
-  }, "\u2705 Pembayaran diterima \u2014 terima kasih!"), /*#__PURE__*/React.createElement("div", {
+  }, "✅ Pembayaran diterima — terima kasih!"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: '.8rem',
       color: '#166534',
@@ -999,7 +999,7 @@ function Lunas({
       verticalAlign: 'middle'
     },
     onClick: () => salin(p.token, toast)
-  }, "Salin")), p.token_dipakai_at ? /*#__PURE__*/React.createElement("div", null, "Token sudah dipakai pada ", tglID(p.token_dipakai_at, true), ". Paket Lengkap berlaku ", tglID(p.berlaku_mulai), " s.d. ", tglID(p.berlaku_sampai), ".") : /*#__PURE__*/React.createElement("div", null, "Masuk SUPERMAD sebagai ", /*#__PURE__*/React.createElement("b", null, "operator atau kepala madrasah"), " \u2192 menu ", /*#__PURE__*/React.createElement("b", null, "\uD83C\uDFE0 Beranda"), " \u2192 kartu Paket \u2192 isi token \u2192 ", /*#__PURE__*/React.createElement("b", null, "Aktifkan"), ". Masa ", p.masa_hari, " hari dihitung sejak token diaktifkan (bila Paket Lengkap masih aktif, disambung dari tanggal habis)."))), /*#__PURE__*/React.createElement(AksesMasuk, {
+  }, "Salin")), p.token_dipakai_at ? /*#__PURE__*/React.createElement("div", null, "Token sudah dipakai pada ", tglID(p.token_dipakai_at, true), ". Paket Lengkap berlaku ", tglID(p.berlaku_mulai), " s.d. ", tglID(p.berlaku_sampai), ".") : /*#__PURE__*/React.createElement("div", null, "Masuk SUPERMAD sebagai ", /*#__PURE__*/React.createElement("b", null, "operator atau kepala madrasah"), " → menu ", /*#__PURE__*/React.createElement("b", null, "🏠 Beranda"), " → kartu Paket → isi token → ", /*#__PURE__*/React.createElement("b", null, "Aktifkan"), ". Masa ", p.masa_hari, " hari dihitung sejak token diaktifkan (bila Paket Lengkap masih aktif, disambung dari tanggal habis)."))), /*#__PURE__*/React.createElement(AksesMasuk, {
     p: p,
     toast: toast
   }), /*#__PURE__*/React.createElement("div", {
@@ -1012,7 +1012,7 @@ function Lunas({
   }, /*#__PURE__*/React.createElement("button", {
     className: "btn btn-primary",
     onClick: () => window.print()
-  }, "\uD83D\uDDA8\uFE0F Cetak / Simpan PDF invoice")), /*#__PURE__*/React.createElement("div", {
+  }, "🖨️ Cetak / Simpan PDF invoice")), /*#__PURE__*/React.createElement("div", {
     className: "cetak-area",
     style: {
       marginBottom: 14
@@ -1030,7 +1030,7 @@ function Invoice({
     className: "invoice"
   }, p.mode_uji && /*#__PURE__*/React.createElement("div", {
     className: "tanda-uji"
-  }, "CONTOH \u2014 BELUM BERLAKU"), /*#__PURE__*/React.createElement("div", {
+  }, "CONTOH — BELUM BERLAKU"), /*#__PURE__*/React.createElement("div", {
     className: "cap-lunas"
   }, "LUNAS"), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -1096,11 +1096,11 @@ function Invoice({
     style: {
       width: 140
     }
-  }, "Jumlah"))), /*#__PURE__*/React.createElement("tbody", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", null, "1"), /*#__PURE__*/React.createElement("td", null, "Langganan ", /*#__PURE__*/React.createElement("b", null, "Paket Lengkap SUPERMAD"), " \u2014 ", p.ta ? 'Tahun Pelajaran ' + p.ta : (p.masa_hari || 365) + ' hari', /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("span", {
+  }, "Jumlah"))), /*#__PURE__*/React.createElement("tbody", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", null, "1"), /*#__PURE__*/React.createElement("td", null, "Langganan ", /*#__PURE__*/React.createElement("b", null, "Paket Lengkap SUPERMAD"), " — ", p.ta ? 'Tahun Pelajaran ' + p.ta : (p.masa_hari || 365) + ' hari', /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("span", {
     style: {
       color: '#555'
     }
-  }, UKURAN[p.ukuran], " \xB7 ", p.jumlah_guru, " guru \xB7 ", p.berlaku_mulai ? 'masa berlaku ' + tglID(p.berlaku_mulai) + ' s.d. ' + tglID(p.berlaku_sampai) : 'berlaku ' + (p.masa_hari || 365) + ' hari sejak token diaktifkan')), /*#__PURE__*/React.createElement("td", {
+  }, UKURAN[p.ukuran], " · ", p.jumlah_guru, " guru · ", p.berlaku_mulai ? 'masa berlaku ' + tglID(p.berlaku_mulai) + ' s.d. ' + tglID(p.berlaku_sampai) : 'berlaku ' + (p.masa_hari || 365) + ' hari sejak token diaktifkan')), /*#__PURE__*/React.createElement("td", {
     className: "kanan"
   }, rupiah(p.harga))), /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", null, "2"), /*#__PURE__*/React.createElement("td", null, "Kode unik pembayaran"), /*#__PURE__*/React.createElement("td", {
     className: "kanan"
@@ -1148,7 +1148,7 @@ function Invoice({
       fontSize: '10.5px',
       color: '#555'
     }
-  }, "Masukkan di SUPERMAD: Beranda \u2192 kartu Paket \u2192 Token aktivasi. Satu token untuk satu madrasah (NPSN ", p.npsn, ")."))), /*#__PURE__*/React.createElement("div", {
+  }, "Masukkan di SUPERMAD: Beranda → kartu Paket → Token aktivasi. Satu token untuk satu madrasah (NPSN ", p.npsn, ")."))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       justifyContent: 'space-between',
@@ -1238,7 +1238,7 @@ function FormCek({
       color: 'var(--p3)',
       marginBottom: 10
     }
-  }, "\uD83D\uDD0E Cek status pesanan, unggah bukti, atau unduh invoice"), /*#__PURE__*/React.createElement("div", {
+  }, "🔎 Cek status pesanan, unggah bukti, atau unduh invoice"), /*#__PURE__*/React.createElement("div", {
     className: "grid2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "fg"
@@ -1282,7 +1282,7 @@ function HalamanVerifikasi({
     style: {
       textAlign: 'center'
     }
-  }, "\u23F3 Memeriksa invoice\u2026");
+  }, "⏳ Memeriksa invoice…");
   if (!r.sah) return /*#__PURE__*/React.createElement("div", {
     className: "card verif-hasil",
     style: {
@@ -1294,7 +1294,7 @@ function HalamanVerifikasi({
     style: {
       fontSize: '2.4rem'
     }
-  }, "\u26A0\uFE0F"), /*#__PURE__*/React.createElement("div", {
+  }, "⚠️"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontWeight: 900,
       color: '#991b1b',
@@ -1376,7 +1376,7 @@ function FormMasuk({
       color: 'var(--p3)',
       marginBottom: keterangan ? 6 : 10
     }
-  }, "\uD83D\uDD10 ", judul || 'Masuk pengelola pembayaran'), keterangan && /*#__PURE__*/React.createElement("div", {
+  }, "🔐 ", judul || 'Masuk pengelola pembayaran'), keterangan && /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: '.8rem',
       color: 'var(--text2)',
@@ -1417,7 +1417,7 @@ function GerbangUji({
       maxWidth: 520,
       margin: '18px auto 0'
     }
-  }, "\u26D4 Akun ", /*#__PURE__*/React.createElement("b", null, sesi.user.email), " tidak terdaftar sebagai pengelola pembayaran, sehingga halaman pemesanan belum bisa dibuka.", /*#__PURE__*/React.createElement("div", {
+  }, "⛔ Akun ", /*#__PURE__*/React.createElement("b", null, sesi.user.email), " tidak terdaftar sebagai pengelola pembayaran, sehingga halaman pemesanan belum bisa dibuka.", /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 10
     }
@@ -1466,16 +1466,16 @@ function PanelKasir({
   }, [sesi]);
   if (sesi === undefined) return /*#__PURE__*/React.createElement("div", {
     className: "card"
-  }, "\u23F3");
+  }, "⏳");
   if (!sesi) return /*#__PURE__*/React.createElement(FormMasuk, {
     toast: toast
   });
   if (!admin) return /*#__PURE__*/React.createElement("div", {
     className: "card"
-  }, "\u23F3 Memeriksa hak akses\u2026");
+  }, "⏳ Memeriksa hak akses…");
   if (!admin.admin) return /*#__PURE__*/React.createElement("div", {
     className: "card"
-  }, "\u26D4 Akun ", /*#__PURE__*/React.createElement("b", null, admin.email), " tidak terdaftar sebagai pengelola pembayaran.", /*#__PURE__*/React.createElement("div", {
+  }, "⛔ Akun ", /*#__PURE__*/React.createElement("b", null, admin.email), " tidak terdaftar sebagai pengelola pembayaran.", /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 10
     }
@@ -1509,13 +1509,16 @@ function Kasir({
   }, /*#__PURE__*/React.createElement("button", {
     className: bagian === 'pesanan' ? 'aktif' : '',
     onClick: () => setBagian('pesanan')
-  }, "\uD83D\uDCCB Pesanan"), /*#__PURE__*/React.createElement("button", {
+  }, "📋 Pesanan"), /*#__PURE__*/React.createElement("button", {
+    className: bagian === 'pantauan' ? 'aktif' : '',
+    onClick: () => setBagian('pantauan')
+  }, "📊 Pantauan"), /*#__PURE__*/React.createElement("button", {
     className: bagian === 'tetapkan' ? 'aktif' : '',
     onClick: () => setBagian('tetapkan')
-  }, "\uD83C\uDFF7\uFE0F Tetapkan Paket Lengkap"), /*#__PURE__*/React.createElement("button", {
+  }, "🏷️ Tetapkan Paket Lengkap"), /*#__PURE__*/React.createElement("button", {
     className: bagian === 'pengaturan' ? 'aktif' : '',
     onClick: () => setBagian('pengaturan')
-  }, "\u2699\uFE0F Pengaturan penjual")), /*#__PURE__*/React.createElement("span", {
+  }, "⚙️ Pengaturan penjual")), /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: '.74rem',
       color: 'var(--text2)'
@@ -1523,10 +1526,12 @@ function Kasir({
   }, email), /*#__PURE__*/React.createElement("a", {
     href: "#",
     className: "btn btn-outline btn-sm"
-  }, "\uD83D\uDED2 Halaman pesan"), /*#__PURE__*/React.createElement("button", {
+  }, "🛒 Halaman pesan"), /*#__PURE__*/React.createElement("button", {
     className: "btn btn-outline btn-sm",
     onClick: () => sb.auth.signOut()
   }, "Keluar")), bagian === 'pesanan' ? /*#__PURE__*/React.createElement(DaftarPesanan, {
+    toast: toast
+  }) : bagian === 'pantauan' ? /*#__PURE__*/React.createElement(Pantauan, {
     toast: toast
   }) : bagian === 'tetapkan' ? /*#__PURE__*/React.createElement(Penetapan, {
     toast: toast
@@ -1556,7 +1561,7 @@ function DaftarPesanan({
   }, []);
   if (!data) return /*#__PURE__*/React.createElement("div", {
     className: "card"
-  }, "\u23F3 Memuat pesanan\u2026");
+  }, "⏳ Memuat pesanan…");
   const jumlah = k => data.filter(x => x.status === k).length;
   const tampil = data.filter(x => saring === 'semua' || x.status === saring);
   const omzet = data.filter(x => x.status === 'lunas' && !x.mode_uji && (x.jenis || 'beli') === 'beli').reduce((a, x) => a + x.total, 0);
@@ -1602,7 +1607,7 @@ function DaftarPesanan({
       marginLeft: 10
     },
     onClick: muat
-  }, "\uD83D\uDD04 Muat ulang")), /*#__PURE__*/React.createElement("div", {
+  }, "🔄 Muat ulang")), /*#__PURE__*/React.createElement("div", {
     className: "card",
     style: {
       padding: 0,
@@ -1641,12 +1646,12 @@ function DaftarPesanan({
       color: 'var(--text3)',
       fontSize: '.7rem'
     }
-  }, "NPSN ", x.npsn, " \xB7 ", x.jenjang, " \xB7 ", x.kabkota, x.jumlah_guru ? ' · ' + x.jumlah_guru + ' guru' : '')), /*#__PURE__*/React.createElement("td", null, x.pemesan_nama, /*#__PURE__*/React.createElement("div", {
+  }, "NPSN ", x.npsn, " · ", x.jenjang, " · ", x.kabkota, x.jumlah_guru ? ' · ' + x.jumlah_guru + ' guru' : '')), /*#__PURE__*/React.createElement("td", null, x.pemesan_nama, /*#__PURE__*/React.createElement("div", {
     style: {
       color: 'var(--text3)',
       fontSize: '.7rem'
     }
-  }, x.pemesan_jabatan, " \xB7 ", x.pemesan_hp)), /*#__PURE__*/React.createElement("td", {
+  }, x.pemesan_jabatan, " · ", x.pemesan_hp)), /*#__PURE__*/React.createElement("td", {
     style: {
       textAlign: 'right'
     }
@@ -1760,18 +1765,18 @@ function PeriksaPesanan({
   }), /*#__PURE__*/React.createElement("button", {
     className: "btn btn-outline btn-sm",
     onClick: onTutup
-  }, "\u2715")), /*#__PURE__*/React.createElement("div", {
+  }, "✕")), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: '.82rem',
       lineHeight: 1.7,
       marginBottom: 10
     }
-  }, /*#__PURE__*/React.createElement("b", null, x.nama_madrasah), " (NPSN ", x.npsn, ") \xB7 ", x.pemesan_nama, ", ", x.pemesan_jabatan, " \xB7 ", x.pemesan_hp, x.pemesan_email ? ' · ' + x.pemesan_email : '', /*#__PURE__*/React.createElement("br", null), gratis ? /*#__PURE__*/React.createElement(React.Fragment, null, "Daftar Gratis \u2014 tanpa pembayaran. Bila disetujui, fitur Lengkap terbuka ", /*#__PURE__*/React.createElement("b", null, x.masa_hari, " hari"), " mulai hari ini, dan madrasah yang belum punya akun mendapat token registrasi operator.") : /*#__PURE__*/React.createElement(React.Fragment, null, "Tagihan ", /*#__PURE__*/React.createElement("b", {
+  }, /*#__PURE__*/React.createElement("b", null, x.nama_madrasah), " (NPSN ", x.npsn, ") · ", x.pemesan_nama, ", ", x.pemesan_jabatan, " · ", x.pemesan_hp, x.pemesan_email ? ' · ' + x.pemesan_email : '', /*#__PURE__*/React.createElement("br", null), gratis ? /*#__PURE__*/React.createElement(React.Fragment, null, "Daftar Gratis — tanpa pembayaran. Bila disetujui, fitur Lengkap terbuka ", /*#__PURE__*/React.createElement("b", null, x.masa_hari, " hari"), " mulai hari ini, dan madrasah yang belum punya akun mendapat token registrasi operator.") : /*#__PURE__*/React.createElement(React.Fragment, null, "Tagihan ", /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: '1.05rem',
       color: '#b45309'
     }
-  }, rupiah(x.total)), " \u2014 cocokkan dengan mutasi rekening (perhatikan 3 digit kode unik ", /*#__PURE__*/React.createElement("b", null, x.kode_unik), ").")), !gratis && /*#__PURE__*/React.createElement("div", {
+  }, rupiah(x.total)), " — cocokkan dengan mutasi rekening (perhatikan 3 digit kode unik ", /*#__PURE__*/React.createElement("b", null, x.kode_unik), ").")), !gratis && /*#__PURE__*/React.createElement("div", {
     style: {
       border: '1px solid var(--border)',
       borderRadius: 10,
@@ -1796,7 +1801,7 @@ function PeriksaPesanan({
     target: "_blank",
     rel: "noopener",
     className: "btn btn-outline btn-sm"
-  }, "\uD83D\uDCC4 Buka PDF bukti") : /*#__PURE__*/React.createElement("a", {
+  }, "📄 Buka PDF bukti") : /*#__PURE__*/React.createElement("a", {
     href: url,
     target: "_blank",
     rel: "noopener"
@@ -1834,7 +1839,7 @@ function PeriksaPesanan({
       fontSize: '.8rem',
       lineHeight: 1.7
     }
-  }, "Masa gratis ", tglID(x.berlaku_mulai), " s.d. ", tglID(x.berlaku_sampai), x.reg_token ? /*#__PURE__*/React.createElement(React.Fragment, null, " \xB7 token registrasi ", /*#__PURE__*/React.createElement("b", {
+  }, "Masa gratis ", tglID(x.berlaku_mulai), " s.d. ", tglID(x.berlaku_sampai), x.reg_token ? /*#__PURE__*/React.createElement(React.Fragment, null, " · token registrasi ", /*#__PURE__*/React.createElement("b", {
     className: "mono"
   }, x.reg_token)) : null, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -1852,9 +1857,9 @@ function PeriksaPesanan({
     }
   }, "Invoice ", /*#__PURE__*/React.createElement("b", {
     className: "mono"
-  }, x.invoice_no), " \xB7 token ", /*#__PURE__*/React.createElement("b", {
+  }, x.invoice_no), " · token ", /*#__PURE__*/React.createElement("b", {
     className: "mono"
-  }, x.token), x.token_dipakai_at ? ' · dipakai ' + tglID(x.token_dipakai_at, true) + ' (berlaku s.d. ' + tglID(x.berlaku_sampai) + ')' : ' · belum dipakai', x.reg_token ? /*#__PURE__*/React.createElement(React.Fragment, null, " \xB7 token registrasi ", /*#__PURE__*/React.createElement("b", {
+  }, x.token), x.token_dipakai_at ? ' · dipakai ' + tglID(x.token_dipakai_at, true) + ' (berlaku s.d. ' + tglID(x.berlaku_sampai) + ')' : ' · belum dipakai', x.reg_token ? /*#__PURE__*/React.createElement(React.Fragment, null, " · token registrasi ", /*#__PURE__*/React.createElement("b", {
     className: "mono"
   }, x.reg_token)) : null, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -1873,6 +1878,241 @@ function PeriksaPesanan({
 }
 
 // ── Tetapkan Paket Lengkap tanpa bayar (khusus admin) ────────
+// ── Pantauan admin: madrasah aktif, isian PBD, paket yang akan habis ──
+const BATAS_AKTIF = 30,
+  BATAS_HABIS = 30;
+function hariSejakWaktu(iso, hariIni) {
+  if (!iso) return null;
+  const t = new Date(iso),
+    h = new Date((hariIni || tglInput(new Date())) + 'T00:00:00');
+  const tWib = new Date(t.getTime() + 7 * 3600e3).toISOString().slice(0, 10);
+  return Math.max(0, Math.round((h - new Date(tWib + 'T00:00:00')) / 864e5));
+}
+function kelasAktif(hari) {
+  if (hari == null) return ['Belum ada aktivitas', '#475569', '#f1f5f9', 'belum'];
+  if (hari <= BATAS_AKTIF) return ['Aktif', '#166534', '#dcfce7', 'aktif'];
+  if (hari <= 90) return ['Jarang', '#92400e', '#fffbeb', 'jarang'];
+  return ['Tidak aktif', '#991b1b', '#fef2f2', 'tidak'];
+}
+const isiPBD = m => !!(m.pbd && (m.pbd.rapor > 0 || m.pbd.benahi > 0 || m.pbd.rkt > 0 || m.pbd.rkam > 0));
+const akanHabis = m => (m.paket_status === 'lengkap' || m.paket_status === 'gratis') && m.sisa_hari != null && m.sisa_hari <= BATAS_HABIS;
+function Pantauan({
+  toast
+}) {
+  const [data, setData] = useState(null);
+  const [saring, setSaring] = useState('semua');
+  const [cari, setCari] = useState('');
+  async function muat() {
+    setData(null);
+    const {
+      data: d,
+      error
+    } = await sb.rpc('supermad_pantauan_admin');
+    if (error) {
+      const belum = /supermad_pantauan_admin|could not find|does not exist|schema cache/i.test(error.message || '');
+      toast(belum ? 'Fungsi pantauan belum terpasang. Jalankan supermad_pantauan.sql di Supabase.' : 'Gagal memuat pantauan: ' + error.message, 'error');
+      setData({
+        galat: belum ? 'belum' : error.message
+      });
+      return;
+    }
+    const hariIni = d && d.hari_ini || tglInput(new Date());
+    setData({
+      hariIni,
+      daftar: (d && d.madrasah || []).map(m => ({
+        ...m,
+        hari: hariSejakWaktu(m.terakhir, hariIni)
+      }))
+    });
+  }
+  useEffect(() => {
+    muat();
+  }, []);
+  if (!data) return /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, "⏳ Memuat pantauan…");
+  if (data.galat) return /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, data.galat === 'belum' ? /*#__PURE__*/React.createElement(React.Fragment, null, "Fungsi pantauan belum terpasang di Supabase. Buka SQL Editor proyek SUPERMAD, jalankan isi ", /*#__PURE__*/React.createElement("b", null, "supermad_pantauan.sql"), ", lalu tekan Muat ulang.") : /*#__PURE__*/React.createElement(React.Fragment, null, "Pantauan belum bisa dimuat: ", data.galat), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 10
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline btn-sm",
+    onClick: muat
+  }, "🔄 Muat ulang")));
+  const semua = data.daftar;
+  const jumlah = {
+    semua: semua.length,
+    akun: semua.filter(m => m.punya_akun).length,
+    aktif: semua.filter(m => kelasAktif(m.hari)[3] === 'aktif').length,
+    pbd: semua.filter(isiPBD).length,
+    habis: semua.filter(akanHabis).length
+  };
+  const SARING = [['semua', 'Semua', () => true], ['aktif', 'Aktif ' + BATAS_AKTIF + ' hari', m => kelasAktif(m.hari)[3] === 'aktif'], ['pasif', 'Jarang / tidak aktif', m => m.punya_akun && kelasAktif(m.hari)[3] !== 'aktif'], ['pbd', 'Sudah mengisi PBD', isiPBD], ['habis', 'Paket habis ≤ ' + BATAS_HABIS + ' hari', akanHabis], ['akun', 'Belum punya akun', m => !m.punya_akun]];
+  const fSaring = (SARING.find(x => x[0] === saring) || SARING[0])[2];
+  const kata = cari.trim().toLowerCase();
+  let tampil = semua.filter(fSaring).filter(m => !kata || (m.nama || '').toLowerCase().includes(kata) || (m.npsn || '').includes(kata) || (m.kabkota || '').toLowerCase().includes(kata));
+  if (saring === 'habis') tampil = [...tampil].sort((a, b) => a.sisa_hari - b.sisa_hari);else if (saring === 'aktif' || saring === 'pasif') tampil = [...tampil].sort((a, b) => (a.hari ?? 1e9) - (b.hari ?? 1e9));
+  const teksPaket = m => m.paket_status === 'lengkap' ? 'Lengkap s.d. ' + tglID(m.sampai) : m.paket_status === 'gratis' ? 'Masa gratis s.d. ' + tglID(m.sampai) : 'Dasar';
+  const teksPBD = m => !m.pbd ? 'Belum' : isiPBD(m) ? 'Rapor ' + m.pbd.rapor + ' · Benahi ' + m.pbd.benahi + ' · RKT ' + m.pbd.rkt + ' · RKAM ' + m.pbd.rkam : 'Dibuka, belum diisi';
+  function unduhCSV() {
+    const kol = ['NPSN', 'Madrasah', 'Jenjang', 'Kab/Kota', 'Punya akun', 'Guru', 'Aktivitas terakhir', 'Hari sejak aktivitas', 'Status aktivitas', 'Supervisi selesai', 'PBD', 'PBD diubah', 'Paket', 'Sisa hari'];
+    const sel = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const baris = tampil.map(m => [m.npsn, m.nama, m.jenjang, m.kabkota, m.punya_akun ? 'Ya' : 'Belum', m.guru, m.terakhir ? tglID(m.terakhir, true) : '', m.hari == null ? '' : m.hari, kelasAktif(m.hari)[0], m.supervisi, teksPBD(m), m.pbd && m.pbd.diubah_at ? tglID(m.pbd.diubah_at, true) : '', teksPaket(m), m.sisa_hari == null ? '' : m.sisa_hari]);
+    const isi = '\ufeff' + [kol, ...baris].map(b => b.map(sel).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([isi], {
+      type: 'text/csv;charset=utf-8'
+    }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'pantauan-supermad-' + data.hariIni + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "ringkas-pantauan",
+    style: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))',
+      gap: 10,
+      marginBottom: 14
+    }
+  }, [['🏫 Madrasah terdaftar', jumlah.semua, 'var(--p3)', 'semua'], ['👤 Punya akun', jumlah.akun, '#1d4ed8', 'akun'], ['🟢 Aktif ' + BATAS_AKTIF + ' hari', jumlah.aktif, '#166534', 'aktif'], ['📑 Mengisi PBD', jumlah.pbd, '#6d28d9', 'pbd'], ['⏰ Paket habis ≤ ' + BATAS_HABIS + ' hari', jumlah.habis, '#b45309', 'habis']].map(([l, v, c, k]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    type: "button",
+    className: "card",
+    onClick: () => setSaring(k === 'akun' ? 'semua' : k),
+    style: {
+      padding: '10px 12px',
+      textAlign: 'center',
+      borderTop: '3px solid ' + c,
+      cursor: 'pointer',
+      fontFamily: 'inherit'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '1.35rem',
+      fontWeight: 900,
+      color: c
+    }
+  }, v), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '.72rem',
+      color: 'var(--text2)'
+    }
+  }, l)))), /*#__PURE__*/React.createElement("div", {
+    className: "card",
+    style: {
+      padding: 0,
+      overflowX: 'auto'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '10px 12px',
+      display: 'flex',
+      gap: 8,
+      alignItems: 'center',
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tab",
+    style: {
+      margin: 0,
+      flex: '1 1 100%'
+    }
+  }, SARING.map(([k, l, f]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: saring === k ? 'aktif' : '',
+    onClick: () => setSaring(k)
+  }, l, " (", semua.filter(f).length, ")"))), /*#__PURE__*/React.createElement("input", {
+    value: cari,
+    onChange: e => setCari(e.target.value),
+    placeholder: "Cari nama, NPSN, atau kab/kota",
+    "aria-label": "Cari madrasah pantauan",
+    style: {
+      flex: 1,
+      minWidth: 200
+    }
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline btn-sm",
+    onClick: unduhCSV,
+    disabled: !tampil.length
+  }, "⬇️ Unduh CSV"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline btn-sm",
+    onClick: muat
+  }, "🔄 Muat ulang")), /*#__PURE__*/React.createElement("table", {
+    className: "daftar tabel-pantauan"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Madrasah"), /*#__PURE__*/React.createElement("th", null, "Aktivitas terakhir"), /*#__PURE__*/React.createElement("th", null, "Supervisi selesai"), /*#__PURE__*/React.createElement("th", null, "PBD"), /*#__PURE__*/React.createElement("th", null, "Paket"))), /*#__PURE__*/React.createElement("tbody", null, tampil.slice(0, 400).map(m => {
+    const ka = kelasAktif(m.hari);
+    return /*#__PURE__*/React.createElement("tr", {
+      key: m.id
+    }, /*#__PURE__*/React.createElement("td", null, m.nama, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: 'var(--text3)',
+        fontSize: '.7rem'
+      }
+    }, "NPSN ", m.npsn, " · ", m.jenjang, " · ", m.kabkota, " · ", m.guru, " guru", m.punya_akun ? '' : ' · belum ada akun')), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("span", {
+      className: "status",
+      style: {
+        color: ka[1],
+        background: ka[2]
+      }
+    }, ka[0]), m.terakhir && /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: 'var(--text3)',
+        fontSize: '.7rem',
+        marginTop: 2
+      }
+    }, tglID(m.terakhir), m.hari != null ? ' · ' + (m.hari === 0 ? 'hari ini' : m.hari + ' hari lalu') : '')), /*#__PURE__*/React.createElement("td", {
+      style: {
+        textAlign: 'center'
+      }
+    }, m.supervisi), /*#__PURE__*/React.createElement("td", {
+      style: {
+        fontSize: '.74rem'
+      }
+    }, isiPBD(m) ? /*#__PURE__*/React.createElement("b", {
+      style: {
+        color: '#6d28d9'
+      }
+    }, "✓ ") : null, teksPBD(m), m.pbd && m.pbd.diubah_at && /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: 'var(--text3)',
+        fontSize: '.7rem'
+      }
+    }, "diubah ", tglID(m.pbd.diubah_at))), /*#__PURE__*/React.createElement("td", null, teksPaket(m), akanHabis(m) && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+      className: "status",
+      style: {
+        color: '#b45309',
+        background: '#fffbeb',
+        marginTop: 3
+      }
+    }, "sisa ", m.sisa_hari, " hari"))));
+  }), !tampil.length && /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+    colSpan: "5",
+    style: {
+      textAlign: 'center',
+      color: 'var(--text3)',
+      padding: 20
+    }
+  }, "Tidak ada madrasah yang cocok.")))), tampil.length > 400 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 10,
+      fontSize: '.74rem',
+      color: 'var(--text3)'
+    }
+  }, "Menampilkan 400 dari ", tampil.length, ". Persempit dengan pencarian atau unduh CSV.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '.72rem',
+      color: 'var(--text3)',
+      marginTop: 8,
+      lineHeight: 1.6
+    }
+  }, "Aktif = ada kegiatan di SUPERMAD (login, jurnal, nilai, supervisi, RTL, atau PBD) dalam ", BATAS_AKTIF, " hari terakhir; Jarang = 31–90 hari; Tidak aktif = lebih dari 90 hari. Mengisi PBD = sudah mengunggah rapor atau mengisi Benahi, RKT, atau RKAM. Paket habis menghitung Paket Lengkap dan masa gratis yang berakhir dalam ", BATAS_HABIS, " hari, termasuk hari terakhirnya."));
+}
 function Penetapan({
   toast
 }) {
@@ -1901,7 +2141,7 @@ function Penetapan({
   }, []);
   if (!daftar) return /*#__PURE__*/React.createElement("div", {
     className: "card"
-  }, "\u23F3 Memuat madrasah\u2026");
+  }, "⏳ Memuat madrasah…");
   const kata = cari.trim().toLowerCase();
   const tampil = daftar.filter(m => !kata || (m.nama || '').toLowerCase().includes(kata) || (m.npsn || '').includes(kata) || (m.kabkota || '').toLowerCase().includes(kata));
   const ditetapkan = daftar.filter(m => m.penetapan);
@@ -2108,7 +2348,7 @@ function Penetapan({
       color: 'var(--text3)',
       fontSize: '.7rem'
     }
-  }, "NPSN ", m.npsn, " \xB7 ", m.jenjang, " \xB7 ", m.kabkota, m.punya_akun ? ' · punya akun' : ' · belum ada akun')), /*#__PURE__*/React.createElement("td", null, m.paket === 'lengkap' && m.paket_sampai ? /*#__PURE__*/React.createElement(React.Fragment, null, "Lengkap s.d. ", tglID(m.paket_sampai)) : 'Dasar', m.trial_sampai && /*#__PURE__*/React.createElement("div", {
+  }, "NPSN ", m.npsn, " · ", m.jenjang, " · ", m.kabkota, m.punya_akun ? ' · punya akun' : ' · belum ada akun')), /*#__PURE__*/React.createElement("td", null, m.paket === 'lengkap' && m.paket_sampai ? /*#__PURE__*/React.createElement(React.Fragment, null, "Lengkap s.d. ", tglID(m.paket_sampai)) : 'Dasar', m.trial_sampai && /*#__PURE__*/React.createElement("div", {
     style: {
       color: 'var(--text3)',
       fontSize: '.7rem'
@@ -2143,7 +2383,7 @@ function Pengaturan({
   }, []);
   if (!t) return /*#__PURE__*/React.createElement("div", {
     className: "card"
-  }, "\u23F3");
+  }, "⏳");
   const u = (k, v) => setT(x => ({
     ...x,
     [k]: v
@@ -2415,7 +2655,7 @@ function App() {
       margin: '14px 0',
       color: '#991b1b'
     }
-  }, "\u274C Layanan pemesanan belum siap: ", galatToko), tertutup && /*#__PURE__*/React.createElement(GerbangUji, {
+  }, "❌ Layanan pemesanan belum siap: ", galatToko), tertutup && /*#__PURE__*/React.createElement(GerbangUji, {
     sesi: sesi,
     toast: toast
   }), halamanUmum && !toko && !galatToko && /*#__PURE__*/React.createElement("div", {
@@ -2425,7 +2665,7 @@ function App() {
       textAlign: 'center',
       color: 'var(--text3)'
     }
-  }, "\u23F3 Memuat\u2026"), bukaUmum && toko.mode_uji && sesi && /*#__PURE__*/React.createElement("div", {
+  }, "⏳ Memuat…"), bukaUmum && toko.mode_uji && sesi && /*#__PURE__*/React.createElement("div", {
     className: "bar-pengelola",
     style: {
       display: 'flex',
@@ -2440,7 +2680,7 @@ function App() {
     style: {
       flex: 1
     }
-  }, "\uD83D\uDD10 Masuk sebagai pengelola: ", /*#__PURE__*/React.createElement("b", null, sesi.user.email)), /*#__PURE__*/React.createElement("a", {
+  }, "🔐 Masuk sebagai pengelola: ", /*#__PURE__*/React.createElement("b", null, sesi.user.email)), /*#__PURE__*/React.createElement("a", {
     href: "#kasir",
     className: "btn btn-outline btn-sm"
   }, "Panel pengelola"), /*#__PURE__*/React.createElement("button", {
@@ -2453,10 +2693,10 @@ function App() {
   }, /*#__PURE__*/React.createElement("button", {
     className: mode === 'pesan' ? 'aktif' : '',
     onClick: () => setMode('pesan')
-  }, "\uD83D\uDED2 Pesan baru"), /*#__PURE__*/React.createElement("button", {
+  }, "🛒 Pesan baru"), /*#__PURE__*/React.createElement("button", {
     className: mode === 'cek' || mode === 'pesanan' ? 'aktif' : '',
     onClick: () => setMode('cek')
-  }, "\uD83D\uDD0E Cek pesanan")), bukaUmum && mode === 'pesan' && /*#__PURE__*/React.createElement(FormPesan, {
+  }, "🔎 Cek pesanan")), bukaUmum && mode === 'pesan' && /*#__PURE__*/React.createElement(FormPesan, {
     toko: toko,
     toast: toast,
     onSelesai: bukaPesanan
@@ -2486,7 +2726,7 @@ function App() {
       color: 'var(--text3)',
       marginTop: 28
     }
-  }, "SUPERMAD \xB7 halaman pemesanan \xB7 v", VERSI, mode !== 'kasir' && /*#__PURE__*/React.createElement(React.Fragment, null, " \xB7 ", /*#__PURE__*/React.createElement("a", {
+  }, "SUPERMAD · halaman pemesanan · v", VERSI, mode !== 'kasir' && /*#__PURE__*/React.createElement(React.Fragment, null, " · ", /*#__PURE__*/React.createElement("a", {
     href: "#kasir",
     style: {
       color: 'var(--text3)'
