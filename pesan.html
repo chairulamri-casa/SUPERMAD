@@ -72,7 +72,7 @@ table.daftar td{padding:8px;border-top:1px solid var(--border);vertical-align:to
 "use strict";
 const SUPA_URL = 'https://tniozbaqrsukkxecwidc.supabase.co';
 const SUPA_KEY = 'sb_publishable_ePzLJn5SqfTCgxUNh1qOMg_oJZwpXpd';
-const VERSI = '2026.12.19-2022';
+const VERSI = '2026.12.19-2128';
 // Sesi login pengelola disimpan terpisah dari aplikasi SUPERMAD
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, {
   auth: {
@@ -332,7 +332,9 @@ function FormPesan({
   }, [f.npsn]);
   const gratis = f.jenis === 'gratis';
   const g = parseInt(f.guru) || 0,
-    uk = g ? ukuranDari(g) : null;
+    gTercatat = m && m.guru || 0;
+  const gHarga = g ? Math.max(g, gTercatat) : 0,
+    uk = gHarga ? ukuranDari(gHarga) : null;
   const harga = uk && toko ? toko['harga_' + uk] : null;
   async function simpan(e) {
     e.preventDefault();
@@ -517,7 +519,15 @@ function FormPesan({
       fontWeight: 700,
       marginTop: 4
     }
-  }, UKURAN[uk], " · ", rupiah(harga))), /*#__PURE__*/React.createElement("div", {
+  }, UKURAN[uk], " · ", rupiah(harga)), g > 0 && gTercatat > g && /*#__PURE__*/React.createElement("div", {
+    className: "catatan-guru-tercatat",
+    style: {
+      fontSize: '.72rem',
+      color: '#92400e',
+      marginTop: 4,
+      lineHeight: 1.5
+    }
+  }, "SUPERMAD mencatat ", gTercatat, " guru aktif di madrasah ini, jadi harga mengikuti ", gTercatat, " guru.")), /*#__PURE__*/React.createElement("div", {
     className: "grid2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "fg"
@@ -767,7 +777,14 @@ function HalamanPesanan({
       fontSize: '.74rem',
       color: 'var(--text2)'
     }
-  }, rupiah(p.harga), " (", UKURAN[p.ukuran], ") + kode unik ", /*#__PURE__*/React.createElement("b", null, p.kode_unik), ". Tiga digit terakhir membantu kami mengenali transfer Anda."), /*#__PURE__*/React.createElement("div", {
+  }, rupiah(p.harga), " (", UKURAN[p.ukuran], ") + kode unik ", /*#__PURE__*/React.createElement("b", null, p.kode_unik), ". Tiga digit terakhir membantu kami mengenali transfer Anda."), p.guru_terhitung > (p.guru_diketik || 0) && p.guru_diketik != null && /*#__PURE__*/React.createElement("div", {
+    className: "catatan-guru-tercatat",
+    style: {
+      fontSize: '.74rem',
+      color: '#92400e',
+      marginTop: 4
+    }
+  }, "Harga mengikuti ", p.guru_terhitung, " guru aktif yang tercatat di SUPERMAD saat memesan (isian pemesan ", p.guru_diketik, " guru)."), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 10,
       padding: '10px 12px',
@@ -1026,10 +1043,14 @@ function Lunas({
     p: p
   })));
 }
+
+// Stempel bawaan badan usaha (CASA EduDigital), dipakai bila Pengaturan penjual belum berisi gambar stempel.
+const STEMPEL_BAWAAN = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNDAiIGhlaWdodD0iMzQwIiB2aWV3Qm94PSIxMzAgMTMwIDM0MCAzNDAiPjxjaXJjbGUgY3g9IjMwMCIgY3k9IjMwMCIgcj0iMTYyIiBmaWxsPSJub25lIiBzdHJva2U9IiMxRjNBOTMiIHN0cm9rZS1vcGFjaXR5PSIwLjkyIiBzdHJva2Utd2lkdGg9IjUiLz48ZyBmaWxsPSIjMUYzQTkzIiBmaWxsLW9wYWNpdHk9IjAuOTIiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSJib2xkIj48dGV4dCB4PSIzMDAiIHk9IjI5MCIgZm9udC1zaXplPSI2MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9IjIiPkNBU0E8L3RleHQ+PGxpbmUgeDE9IjE3OCIgeTE9IjMxMiIgeDI9IjQyMiIgeTI9IjMxMiIgc3Ryb2tlPSIjMUYzQTkzIiBzdHJva2Utb3BhY2l0eT0iMC45MiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHRleHQgeD0iMzAwIiB5PSIzNjIiIGZvbnQtc2l6ZT0iNDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkVkdURpZ2l0YWw8L3RleHQ+PC9nPjwvc3ZnPg==';
 function Invoice({
   p
 }) {
   const j = p.penjual || {};
+  const stempel = j.stempel_gambar || STEMPEL_BAWAAN;
   const qr = qrDataUrl(urlVerifikasi(p.invoice_no), 110);
   return /*#__PURE__*/React.createElement("div", {
     className: "invoice"
@@ -1181,9 +1202,10 @@ function Invoice({
       maxWidth: 220
     }
   }, "Pindai QR untuk memeriksa keaslian invoice ini.", /*#__PURE__*/React.createElement("br", null), j.catatan_invoice)), /*#__PURE__*/React.createElement("div", {
+    className: "blok-ttd",
     style: {
       textAlign: 'center',
-      minWidth: 220,
+      minWidth: 260,
       position: 'relative'
     }
   }, /*#__PURE__*/React.createElement("div", null, tglID(p.diputuskan_at)), /*#__PURE__*/React.createElement("div", {
@@ -1192,32 +1214,49 @@ function Invoice({
     }
   }, j.jabatan_ttd), /*#__PURE__*/React.createElement("div", {
     style: {
-      height: 86,
-      position: 'relative',
-      margin: '4px 0'
+      height: 132,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      margin: '2px 0'
     }
-  }, j.stempel_gambar && /*#__PURE__*/React.createElement("img", {
-    src: j.stempel_gambar,
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ttd-wadah",
+    style: {
+      position: 'relative',
+      display: 'inline-block',
+      height: 128,
+      minWidth: j.ttd_gambar ? 0 : 120
+    }
+  }, stempel && /*#__PURE__*/React.createElement("img", {
+    className: "stempel-invoice",
+    src: stempel,
     alt: "Stempel",
     style: {
       position: 'absolute',
-      left: '50%',
-      top: 0,
-      transform: 'translateX(-85%)',
-      height: 86,
-      opacity: .85
+      left: j.ttd_gambar ? 0 : '50%',
+      top: '50%',
+      transform: j.ttd_gambar ? 'translate(-72%,-50%)' : 'translate(-50%,-50%)',
+      width: 96,
+      height: 96,
+      opacity: .9,
+      pointerEvents: 'none',
+      zIndex: 0
     }
   }), j.ttd_gambar && /*#__PURE__*/React.createElement("img", {
+    className: "ttd-invoice",
     src: j.ttd_gambar,
     alt: "Tanda tangan",
     style: {
-      position: 'absolute',
-      left: '50%',
-      top: 6,
-      transform: 'translateX(-40%)',
-      height: 74
+      position: 'relative',
+      zIndex: 1,
+      display: 'block',
+      height: 128,
+      width: 'auto',
+      maxWidth: 240,
+      objectFit: 'contain'
     }
-  })), /*#__PURE__*/React.createElement("div", {
+  }))), /*#__PURE__*/React.createElement("div", {
     style: {
       fontWeight: 800,
       textDecoration: 'underline'
@@ -1549,6 +1588,9 @@ function Kasir({
     toast: toast
   }));
 }
+
+// Pesanan yang jumlah gurunya diisi berbeda dari yang tercatat di SUPERMAD saat memesan
+const beda = x => (x.jenis || 'beli') === 'beli' && x.guru_diketik != null && x.guru_terhitung != null && x.guru_diketik !== x.guru_terhitung;
 function DaftarPesanan({
   toast
 }) {
@@ -1656,7 +1698,13 @@ function DaftarPesanan({
       color: 'var(--text3)',
       fontSize: '.7rem'
     }
-  }, "NPSN ", x.npsn, " · ", x.jenjang, " · ", x.kabkota, x.jumlah_guru ? ' · ' + x.jumlah_guru + ' guru' : '')), /*#__PURE__*/React.createElement("td", null, x.pemesan_nama, /*#__PURE__*/React.createElement("div", {
+  }, "NPSN ", x.npsn, " · ", x.jenjang, " · ", x.kabkota, x.jumlah_guru ? ' · ' + x.jumlah_guru + ' guru' : ''), beda(x) && /*#__PURE__*/React.createElement("div", {
+    className: "beda-guru",
+    style: {
+      color: '#92400e',
+      fontSize: '.7rem'
+    }
+  }, "diisi ", x.guru_diketik, ", tercatat ", x.guru_terhitung, " guru")), /*#__PURE__*/React.createElement("td", null, x.pemesan_nama, /*#__PURE__*/React.createElement("div", {
     style: {
       color: 'var(--text3)',
       fontSize: '.7rem'
@@ -1787,7 +1835,16 @@ function PeriksaPesanan({
       fontSize: '1.05rem',
       color: '#b45309'
     }
-  }, rupiah(x.total)), " — cocokkan dengan mutasi rekening (perhatikan 3 digit kode unik ", /*#__PURE__*/React.createElement("b", null, x.kode_unik), ").")), !gratis && /*#__PURE__*/React.createElement("div", {
+  }, rupiah(x.total)), " — cocokkan dengan mutasi rekening (perhatikan 3 digit kode unik ", /*#__PURE__*/React.createElement("b", null, x.kode_unik), ")."), !gratis && x.guru_diketik != null && /*#__PURE__*/React.createElement("div", {
+    className: "guru-periksa",
+    style: {
+      marginTop: 4
+    }
+  }, "Jumlah guru: diisi pemesan ", /*#__PURE__*/React.createElement("b", null, x.guru_diketik), " · tercatat di SUPERMAD saat memesan ", /*#__PURE__*/React.createElement("b", null, x.guru_terhitung == null ? '–' : x.guru_terhitung), " · harga memakai ", /*#__PURE__*/React.createElement("b", null, x.jumlah_guru), " (", UKURAN[x.ukuran] || x.ukuran, ")", beda(x) && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: '#92400e'
+    }
+  }, " · angka berbeda"))), !gratis && /*#__PURE__*/React.createElement("div", {
     style: {
       border: '1px solid var(--border)',
       borderRadius: 10,
@@ -2923,6 +2980,7 @@ function kelasAktif(hari) {
   return ['Tidak aktif', '#991b1b', '#fef2f2', 'tidak'];
 }
 const isiPBD = m => !!(m.pbd && (m.pbd.rapor > 0 || m.pbd.benahi > 0 || m.pbd.rkt > 0 || m.pbd.rkam > 0));
+const melebihiPaket = m => !!m.melebihi;
 const akanHabis = m => (m.paket_status === 'lengkap' || m.paket_status === 'gratis') && m.sisa_hari != null && m.sisa_hari <= BATAS_HABIS;
 function Pantauan({
   toast
@@ -2975,19 +3033,21 @@ function Pantauan({
     akun: semua.filter(m => m.punya_akun).length,
     aktif: semua.filter(m => kelasAktif(m.hari)[3] === 'aktif').length,
     pbd: semua.filter(isiPBD).length,
-    habis: semua.filter(akanHabis).length
+    habis: semua.filter(akanHabis).length,
+    lebih: semua.filter(melebihiPaket).length
   };
-  const SARING = [['semua', 'Semua', () => true], ['aktif', 'Aktif ' + BATAS_AKTIF + ' hari', m => kelasAktif(m.hari)[3] === 'aktif'], ['pasif', 'Jarang / tidak aktif', m => m.punya_akun && kelasAktif(m.hari)[3] !== 'aktif'], ['pbd', 'Sudah mengisi PBD', isiPBD], ['habis', 'Paket habis ≤ ' + BATAS_HABIS + ' hari', akanHabis], ['akun', 'Belum punya akun', m => !m.punya_akun]];
+  const SARING = [['semua', 'Semua', () => true], ['aktif', 'Aktif ' + BATAS_AKTIF + ' hari', m => kelasAktif(m.hari)[3] === 'aktif'], ['pasif', 'Jarang / tidak aktif', m => m.punya_akun && kelasAktif(m.hari)[3] !== 'aktif'], ['pbd', 'Sudah mengisi PBD', isiPBD], ['habis', 'Paket habis ≤ ' + BATAS_HABIS + ' hari', akanHabis], ['akun', 'Belum punya akun', m => !m.punya_akun], ['lebih', 'Guru melebihi paket', melebihiPaket]];
   const fSaring = (SARING.find(x => x[0] === saring) || SARING[0])[2];
   const kata = cari.trim().toLowerCase();
   let tampil = semua.filter(fSaring).filter(m => !kata || (m.nama || '').toLowerCase().includes(kata) || (m.npsn || '').includes(kata) || (m.kabkota || '').toLowerCase().includes(kata));
-  if (saring === 'habis') tampil = [...tampil].sort((a, b) => a.sisa_hari - b.sisa_hari);else if (saring === 'aktif' || saring === 'pasif') tampil = [...tampil].sort((a, b) => (a.hari ?? 1e9) - (b.hari ?? 1e9));
+  if (saring === 'habis') tampil = [...tampil].sort((a, b) => a.sisa_hari - b.sisa_hari);else if (saring === 'lebih') tampil = [...tampil].sort((a, b) => b.guru - a.guru);else if (saring === 'aktif' || saring === 'pasif') tampil = [...tampil].sort((a, b) => (a.hari ?? 1e9) - (b.hari ?? 1e9));
   const teksPaket = m => m.paket_status === 'lengkap' ? 'Lengkap s.d. ' + tglID(m.sampai) : m.paket_status === 'gratis' ? 'Masa gratis s.d. ' + tglID(m.sampai) : 'Dasar';
+  const teksUkuran = m => m.paket_status !== 'lengkap' || !m.paket_ukuran ? '' : m.paket_jenis === 'admin' ? 'Penetapan admin' : m.paket_ukuran === 'kecil' ? 'Kecil (≤ 15 guru)' : 'Lebih dari 15 guru';
   const teksPBD = m => !m.pbd ? 'Belum' : isiPBD(m) ? 'Rapor ' + m.pbd.rapor + ' · Benahi ' + m.pbd.benahi + ' · RKT ' + m.pbd.rkt + ' · RKAM ' + m.pbd.rkam : 'Dibuka, belum diisi';
   function unduhCSV() {
-    const kol = ['NPSN', 'Madrasah', 'Jenjang', 'Kab/Kota', 'Punya akun', 'Guru', 'Aktivitas terakhir', 'Hari sejak aktivitas', 'Status aktivitas', 'Supervisi selesai', 'PBD', 'PBD diubah', 'Paket', 'Sisa hari'];
+    const kol = ['NPSN', 'Madrasah', 'Jenjang', 'Kab/Kota', 'Punya akun', 'Guru', 'Aktivitas terakhir', 'Hari sejak aktivitas', 'Status aktivitas', 'Supervisi selesai', 'PBD', 'PBD diubah', 'Paket', 'Sisa hari', 'Ukuran paket', 'Guru melebihi paket'];
     const sel = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    const baris = tampil.map(m => [m.npsn, m.nama, m.jenjang, m.kabkota, m.punya_akun ? 'Ya' : 'Belum', m.guru, m.terakhir ? tglID(m.terakhir, true) : '', m.hari == null ? '' : m.hari, kelasAktif(m.hari)[0], m.supervisi, teksPBD(m), m.pbd && m.pbd.diubah_at ? tglID(m.pbd.diubah_at, true) : '', teksPaket(m), m.sisa_hari == null ? '' : m.sisa_hari]);
+    const baris = tampil.map(m => [m.npsn, m.nama, m.jenjang, m.kabkota, m.punya_akun ? 'Ya' : 'Belum', m.guru, m.terakhir ? tglID(m.terakhir, true) : '', m.hari == null ? '' : m.hari, kelasAktif(m.hari)[0], m.supervisi, teksPBD(m), m.pbd && m.pbd.diubah_at ? tglID(m.pbd.diubah_at, true) : '', teksPaket(m), m.sisa_hari == null ? '' : m.sisa_hari, teksUkuran(m), melebihiPaket(m) ? 'Ya (' + m.guru + ' guru, paket untuk 15)' : '']);
     const isi = '\ufeff' + [kol, ...baris].map(b => b.map(sel).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([isi], {
       type: 'text/csv;charset=utf-8'
@@ -3008,7 +3068,7 @@ function Pantauan({
       gap: 10,
       marginBottom: 14
     }
-  }, [['🏫 Madrasah terdaftar', jumlah.semua, 'var(--p3)', 'semua'], ['👤 Punya akun', jumlah.akun, '#1d4ed8', 'akun'], ['🟢 Aktif ' + BATAS_AKTIF + ' hari', jumlah.aktif, '#166534', 'aktif'], ['📑 Mengisi PBD', jumlah.pbd, '#6d28d9', 'pbd'], ['⏰ Paket habis ≤ ' + BATAS_HABIS + ' hari', jumlah.habis, '#b45309', 'habis']].map(([l, v, c, k]) => /*#__PURE__*/React.createElement("button", {
+  }, [['🏫 Madrasah terdaftar', jumlah.semua, 'var(--p3)', 'semua'], ['👤 Punya akun', jumlah.akun, '#1d4ed8', 'akun'], ['🟢 Aktif ' + BATAS_AKTIF + ' hari', jumlah.aktif, '#166534', 'aktif'], ['📑 Mengisi PBD', jumlah.pbd, '#6d28d9', 'pbd'], ['⏰ Paket habis ≤ ' + BATAS_HABIS + ' hari', jumlah.habis, '#b45309', 'habis'], ['⚠️ Guru melebihi paket', jumlah.lebih, '#c2410c', 'lebih']].map(([l, v, c, k]) => /*#__PURE__*/React.createElement("button", {
     key: k,
     type: "button",
     className: "card",
@@ -3111,14 +3171,26 @@ function Pantauan({
         color: 'var(--text3)',
         fontSize: '.7rem'
       }
-    }, "diubah ", tglID(m.pbd.diubah_at))), /*#__PURE__*/React.createElement("td", null, teksPaket(m), akanHabis(m) && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    }, "diubah ", tglID(m.pbd.diubah_at))), /*#__PURE__*/React.createElement("td", null, teksPaket(m), teksUkuran(m) && /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: 'var(--text3)',
+        fontSize: '.7rem'
+      }
+    }, teksUkuran(m)), akanHabis(m) && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
       className: "status",
       style: {
         color: '#b45309',
         background: '#fffbeb',
         marginTop: 3
       }
-    }, "sisa ", m.sisa_hari, " hari"))));
+    }, "sisa ", m.sisa_hari, " hari")), melebihiPaket(m) && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+      className: "status tanda-melebihi",
+      style: {
+        color: '#c2410c',
+        background: '#fff7ed',
+        marginTop: 3
+      }
+    }, "⚠️ guru melebihi paket: ", m.guru, " guru"))));
   }), !tampil.length && /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
     colSpan: "5",
     style: {
@@ -3139,7 +3211,7 @@ function Pantauan({
       marginTop: 8,
       lineHeight: 1.6
     }
-  }, "Aktif = ada kegiatan di SUPERMAD (login, jurnal, nilai, supervisi, RTL, atau PBD) dalam ", BATAS_AKTIF, " hari terakhir; Jarang = 31–90 hari; Tidak aktif = lebih dari 90 hari. Mengisi PBD = sudah mengunggah rapor atau mengisi Benahi, RKT, atau RKAM. Paket habis menghitung Paket Lengkap dan masa gratis yang berakhir dalam ", BATAS_HABIS, " hari, termasuk hari terakhirnya."));
+  }, "Aktif = ada kegiatan di SUPERMAD (login, jurnal, nilai, supervisi, RTL, atau PBD) dalam ", BATAS_AKTIF, " hari terakhir; Jarang = 31–90 hari; Tidak aktif = lebih dari 90 hari. Mengisi PBD = sudah mengunggah rapor atau mengisi Benahi, RKT, atau RKAM. Paket habis menghitung Paket Lengkap dan masa gratis yang berakhir dalam ", BATAS_HABIS, " hari, termasuk hari terakhirnya. Guru melebihi paket = Paket Lengkap yang dibeli dengan harga sampai 15 guru, tetapi kini punya lebih dari 15 guru aktif. Tidak perlu ditagih sekarang: saat perpanjangan, harga otomatis mengikuti jumlah guru aktif yang tercatat. Penetapan admin dan masa gratis tidak ditandai, dan tanda hilang bila perpanjangan sudah dibeli dengan harga di atas 15 guru."));
 }
 function Penetapan({
   toast
@@ -3580,6 +3652,14 @@ function Pengaturan({
       maxWidth: 104,
       maxHeight: 64
     }
+  }) : k === 'stempel_gambar' ? /*#__PURE__*/React.createElement("img", {
+    src: STEMPEL_BAWAAN,
+    alt: "Stempel bawaan",
+    title: "Stempel bawaan CASA EduDigital",
+    style: {
+      maxWidth: 64,
+      maxHeight: 64
+    }
   }) : /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: '.7rem',
@@ -3601,7 +3681,14 @@ function Pengaturan({
     type: "button",
     className: "btn btn-merah btn-sm",
     onClick: () => u(k, '')
-  }, "Hapus"))))), /*#__PURE__*/React.createElement("button", {
+  }, "Hapus")), k === 'stempel_gambar' && !t[k] && /*#__PURE__*/React.createElement("div", {
+    className: "ket-stempel-bawaan",
+    style: {
+      fontSize: '.7rem',
+      color: 'var(--text3)',
+      marginTop: 4
+    }
+  }, "Belum ada gambar, jadi invoice memakai stempel bawaan CASA EduDigital.")))), /*#__PURE__*/React.createElement("button", {
     className: "btn btn-primary",
     type: "submit",
     disabled: simpan
