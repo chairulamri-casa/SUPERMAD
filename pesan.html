@@ -77,7 +77,7 @@ table.daftar td{padding:8px;border-top:1px solid var(--border);vertical-align:to
 const IKON_SUPERMAD = 'data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22200%22%20height=%22200%22%20viewBox=%220%200%20200%20200%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22smg%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%231A6B5C%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230F4238%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x=%2210%22%20y=%2210%22%20width=%22180%22%20height=%22180%22%20rx=%2240%22%20fill=%22url(%23smg)%22/%3E%3Crect%20x=%2250%22%20y=%2244%22%20width=%22100%22%20height=%22124%22%20rx=%2212%22%20fill=%22%23FFFFFF%22/%3E%3Crect%20x=%2276%22%20y=%2234%22%20width=%2248%22%20height=%2222%22%20rx=%228%22%20fill=%22%23F4A62A%22/%3E%3Crect%20x=%2288%22%20y=%2240%22%20width=%2224%22%20height=%228%22%20rx=%224%22%20fill=%22%230F4238%22/%3E%3Cg%20stroke=%22%23CFE3DC%22%20stroke-width=%227%22%20stroke-linecap=%22round%22%3E%3Cline%20x1=%2266%22%20y1=%2280%22%20x2=%22134%22%20y2=%2280%22/%3E%3Cline%20x1=%2266%22%20y1=%2298%22%20x2=%22120%22%20y2=%2298%22/%3E%3C/g%3E%3Cpath%20d=%22M70%20128%20L%2090%20146%20L%20132%20108%22%20fill=%22none%22%20stroke=%22%23F4A62A%22%20stroke-width=%2212%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E';
 const SUPA_URL = 'https://tniozbaqrsukkxecwidc.supabase.co';
 const SUPA_KEY = 'sb_publishable_ePzLJn5SqfTCgxUNh1qOMg_oJZwpXpd';
-const VERSI = '2026.12.19-2236';
+const VERSI = '2026.12.20-1603';
 // Sesi login pengelola disimpan terpisah dari aplikasi SUPERMAD
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, {
   auth: {
@@ -1588,7 +1588,10 @@ function Kasir({
   }, "🏷️ Tetapkan Paket Lengkap"), /*#__PURE__*/React.createElement("button", {
     className: bagian === 'pengaturan' ? 'aktif' : '',
     onClick: () => setBagian('pengaturan')
-  }, "⚙️ Pengaturan penjual")), /*#__PURE__*/React.createElement("span", {
+  }, "⚙️ Pengaturan penjual"), /*#__PURE__*/React.createElement("button", {
+    className: bagian === 'cadangan' ? 'aktif' : '',
+    onClick: () => setBagian('cadangan')
+  }, "💾 Cadangan")), /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: '.74rem',
       color: 'var(--text2)'
@@ -1606,6 +1609,8 @@ function Kasir({
   }) : bagian === 'pantauan' ? /*#__PURE__*/React.createElement(Pantauan, {
     toast: toast
   }) : bagian === 'tetapkan' ? /*#__PURE__*/React.createElement(Penetapan, {
+    toast: toast
+  }) : bagian === 'cadangan' ? /*#__PURE__*/React.createElement(Cadangan, {
     toast: toast
   }) : /*#__PURE__*/React.createElement(Pengaturan, {
     toast: toast
@@ -3719,6 +3724,563 @@ function Pengaturan({
 }
 
 // ── Aplikasi ─────────────────────────────────────────────────
+// ── 💾 Cadangan data lengkap & pemulihan (Admin SUPERMAD, 20 Des 2026) ─────────
+// Semua tabel supermad_* dibaca lewat fungsi server khusus admin (supermad_cadangan.sql).
+// Pemulihan hanya MENAMBAH baris yang hilang; data yang ada tidak diubah atau dihapus.
+const CADANGAN_FORMAT = 'supermad-cadangan';
+const CADANGAN_HARI = 7;
+const CADANGAN_KUNCI_LOKAL = 'supermad_cadangan_semua'; // sama dengan pengingat di Admin index.html
+const waktuWib = iso => new Date(iso).toLocaleString('id-ID', {
+  timeZone: 'Asia/Jakarta',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit'
+}) + ' WIB';
+const tanggalWib = iso => new Date(iso).toLocaleDateString('id-ID', {
+  timeZone: 'Asia/Jakarta',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric'
+});
+const capWaktuWib = () => {
+  const d = new Date(Date.now() + 7 * 3600e3).toISOString();
+  return d.slice(0, 10) + '_' + d.slice(11, 16).replace(':', '');
+};
+const hariSejakIso = iso => Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+const angkaId = n => Number(n || 0).toLocaleString('id-ID');
+const sqlCadanganBelum = pesan => /supermad_cadangan_|could not find|does not exist|schema cache|PGRST202/i.test(pesan || '');
+async function rpcCadangan(nama, arg) {
+  const {
+    data,
+    error
+  } = await sb.rpc(nama, arg || {});
+  if (error) throw new Error(error.message);
+  return data;
+}
+// Potong baris menjadi kiriman kecil (maks 200 baris dan ±1,5 MB per panggilan)
+function potongKiriman(baris) {
+  const hasil = [];
+  let kini = [],
+    ukuran = 0;
+  for (const b of baris) {
+    const u = JSON.stringify(b).length;
+    if (kini.length && (kini.length >= 200 || ukuran + u > 1500000)) {
+      hasil.push(kini);
+      kini = [];
+      ukuran = 0;
+    }
+    kini.push(b);
+    ukuran += u;
+  }
+  if (kini.length) hasil.push(kini);
+  return hasil;
+}
+function Cadangan({
+  toast
+}) {
+  const [info, setInfo] = useState(null);
+  const [galat, setGalat] = useState('');
+  const [proses, setProses] = useState('');
+  const [terakhirIsi, setTerakhirIsi] = useState(null);
+  const [berkas, setBerkas] = useState(null);
+  const [hasilPulih, setHasilPulih] = useState(null);
+  const [timpaToko, setTimpaToko] = useState(false);
+  async function muat() {
+    const {
+      data,
+      error
+    } = await sb.rpc('supermad_cadangan_daftar');
+    if (error) {
+      setGalat(sqlCadanganBelum(error.message) ? 'sql' : error.message);
+      return;
+    }
+    setGalat('');
+    setInfo(data);
+  }
+  useEffect(() => {
+    muat();
+  }, []);
+  async function unduh() {
+    setProses('Menyiapkan…');
+    try {
+      const daftar = await rpcCadangan('supermad_cadangan_daftar');
+      setInfo(daftar);
+      const tabel = {};
+      let total = 0;
+      for (let i = 0; i < daftar.tabel.length; i++) {
+        const t = daftar.tabel[i];
+        const baris = [];
+        let dari = 0;
+        while (dari !== null && dari !== undefined) {
+          setProses(`Mengambil ${t.nama} (${i + 1} dari ${daftar.tabel.length} tabel) · ${angkaId(baris.length)} dari ${angkaId(t.baris)} baris`);
+          const h = await rpcCadangan('supermad_cadangan_ambil', {
+            p_tabel: t.nama,
+            p_dari: dari,
+            p_batas: 500
+          });
+          baris.push(...(h.baris || []));
+          dari = h.berikut;
+        }
+        tabel[t.nama] = {
+          jumlah: baris.length,
+          kunci: t.kunci,
+          kolom_dilewati: t.kolom_dilewati,
+          baris
+        };
+        total += baris.length;
+      }
+      const dibuat = new Date().toISOString();
+      const isi = {
+        format: CADANGAN_FORMAT,
+        versi_format: 1,
+        aplikasi: 'SUPERMAD',
+        build_pesan: VERSI,
+        dibuat,
+        dibuat_wib: waktuWib(dibuat),
+        oleh: daftar.oleh || '',
+        sumber: SUPA_URL,
+        catatan: 'Berisi data pribadi guru dan siswa. Simpan di tempat pribadi. Kolom password, token, dan kode akses tidak disertakan; rincian murid inklusi dan sesi login tidak ikut.',
+        jumlah_tabel: daftar.tabel.length,
+        jumlah_baris: total,
+        urutan_tabel: daftar.tabel.map(t => t.nama),
+        dikecualikan: daftar.dikecualikan || [],
+        urutan: daftar.urutan || {},
+        tabel
+      };
+      const nama = `Cadangan_SUPERMAD_${capWaktuWib()}.json`;
+      unduhBerkas(nama, JSON.stringify(isi), 'application/json');
+      setTerakhirIsi({
+        isi,
+        nama
+      });
+      try {
+        localStorage.setItem(CADANGAN_KUNCI_LOKAL, dibuat);
+      } catch (e) {}
+      try {
+        await rpcCadangan('supermad_cadangan_catat', {
+          p_jumlah_tabel: daftar.tabel.length,
+          p_jumlah_baris: total,
+          p_keterangan: {
+            berkas: nama,
+            build: VERSI
+          }
+        });
+      } catch (e) {
+        toast('Berkas terunduh, tetapi tanggal unduhan gagal dicatat: ' + e.message, 'warning');
+      }
+      await muat();
+      toast(`✅ Cadangan terunduh: ${angkaId(total)} baris dari ${daftar.tabel.length} tabel.`);
+    } catch (e) {
+      toast('Gagal membuat cadangan: ' + e.message, 'error');
+    } finally {
+      setProses('');
+    }
+  }
+  async function unduhExcel() {
+    if (!terakhirIsi) return;
+    setProses('Menyusun Excel…');
+    try {
+      const X = await muatXLSX();
+      const {
+        isi,
+        nama
+      } = terakhirIsi;
+      const wb = X.utils.book_new();
+      const ringkas = [['Cadangan Data SUPERMAD (salinan untuk dibaca; pemulihan memakai berkas JSON)'], ['Dibuat', isi.dibuat_wib], ['Oleh', isi.oleh], ['Berkas JSON', nama], ['Catatan', isi.catatan], [], ['Tabel', 'Lembar', 'Jumlah baris', 'Kolom tidak disertakan'], ...isi.urutan_tabel.map((t, i) => [t, ('T' + (i + 1) + '_' + t.replace(/^supermad_/, '')).slice(0, 31), isi.tabel[t].jumlah, (isi.tabel[t].kolom_dilewati || []).join(', ')]), [], ['Tidak ikut dicadangkan', 'Alasan'], ...(isi.dikecualikan || []).map(x => [x.nama, x.alasan])];
+      const ws0 = X.utils.aoa_to_sheet(ringkas);
+      ws0['!cols'] = [{
+        wch: 30
+      }, {
+        wch: 30
+      }, {
+        wch: 14
+      }, {
+        wch: 40
+      }];
+      X.utils.book_append_sheet(wb, ws0, 'INFO');
+      isi.urutan_tabel.forEach((t, i) => {
+        const rows = isi.tabel[t].baris.map(r => {
+          const o = {};
+          Object.keys(r).forEach(k => {
+            let v = r[k];
+            if (v !== null && typeof v === 'object') v = JSON.stringify(v);
+            if (typeof v === 'string' && v.length > 32000) v = v.slice(0, 32000) + ' …[terpotong, lihat berkas JSON]';
+            o[k] = v;
+          });
+          return o;
+        });
+        const ws = rows.length ? X.utils.json_to_sheet(rows) : X.utils.aoa_to_sheet([['(kosong)']]);
+        X.utils.book_append_sheet(wb, ws, ('T' + (i + 1) + '_' + t.replace(/^supermad_/, '')).slice(0, 31));
+      });
+      const buf = X.write(wb, {
+        bookType: 'xlsx',
+        type: 'array'
+      });
+      unduhBerkas(nama.replace(/\.json$/, '.xlsx'), buf, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    } catch (e) {
+      toast('Gagal membuat Excel: ' + e.message, 'error');
+    } finally {
+      setProses('');
+    }
+  }
+  function bacaBerkas(file) {
+    setHasilPulih(null);
+    setBerkas(null);
+    setTimpaToko(false);
+    if (!file) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const isi = JSON.parse(fr.result);
+        if (!isi || isi.format !== CADANGAN_FORMAT || !isi.tabel) throw new Error('Ini bukan berkas cadangan dari tab 💾 Cadangan.');
+        setBerkas({
+          nama: file.name,
+          isi
+        });
+      } catch (e) {
+        toast('Berkas tidak bisa dibaca: ' + e.message, 'error');
+      }
+    };
+    fr.onerror = () => toast('Berkas tidak bisa dibaca.', 'error');
+    fr.readAsText(file);
+  }
+  async function pulihkan() {
+    if (!berkas || !info) return;
+    const isi = berkas.isi;
+    if (!confirm(`Pulihkan dari cadangan ${isi.dibuat_wib || ''}?\n\nHanya baris yang hilang yang ditambahkan. Data yang ada sekarang tidak diubah dan tidak dihapus.`)) return;
+    const diServer = info.tabel.map(t => t.nama);
+    const urut = [...diServer.filter(t => isi.tabel[t]), ...Object.keys(isi.tabel).filter(t => !diServer.includes(t))];
+    const hasil = [];
+    let masuk = 0,
+      gagal = 0;
+    try {
+      for (let i = 0; i < urut.length; i++) {
+        const t = urut[i];
+        const baris = isi.tabel[t].baris || [];
+        const r = {
+          tabel: t,
+          diterima: baris.length,
+          masuk: 0,
+          sudah_ada: 0,
+          gagal: 0,
+          galat: [],
+          dilewati: ''
+        };
+        if (!diServer.includes(t)) {
+          r.dilewati = 'tabel ini tidak ada (atau tidak dicadangkan) di server';
+          r.gagal = baris.length;
+          hasil.push(r);
+          continue;
+        }
+        const kiriman = potongKiriman(baris);
+        for (let j = 0; j < kiriman.length; j++) {
+          setProses(`Memulihkan ${t} (${i + 1} dari ${urut.length} tabel) · bagian ${j + 1} dari ${kiriman.length}`);
+          const h = await rpcCadangan('supermad_cadangan_pulihkan', {
+            p_tabel: t,
+            p_baris: kiriman[j],
+            p_timpa: timpaToko && t === 'supermad_toko_pengaturan'
+          });
+          r.masuk += h.masuk || 0;
+          r.sudah_ada += h.sudah_ada || 0;
+          r.gagal += h.gagal || 0;
+          (h.galat || []).forEach(g => {
+            if (r.galat.length < 3 && !r.galat.includes(g)) r.galat.push(g);
+          });
+          if (h.dilewati && !r.dilewati) r.dilewati = h.dilewati;
+          if (h.diisi_acak && h.diisi_acak.length && h.masuk) r.diisi_acak = h.diisi_acak;
+        }
+        masuk += r.masuk;
+        gagal += r.gagal;
+        hasil.push(r);
+        setHasilPulih([...hasil]);
+      }
+      setProses('Merapikan nomor urut…');
+      await rpcCadangan('supermad_cadangan_selesai', {
+        p_urutan: isi.urutan || {},
+        p_ringkas: {
+          berkas: berkas.nama,
+          dibuat: isi.dibuat,
+          jumlah_tabel: urut.length,
+          masuk,
+          gagal
+        }
+      });
+      setHasilPulih(hasil);
+      await muat();
+      if (gagal) toast(`Pemulihan selesai: ${angkaId(masuk)} baris ditambahkan, ${angkaId(gagal)} gagal. Lihat daftar.`, 'warning');else toast(`♻️ Pemulihan selesai: ${angkaId(masuk)} baris ditambahkan.`);
+    } catch (e) {
+      setHasilPulih(hasil);
+      toast('Pemulihan berhenti: ' + e.message, 'error');
+    } finally {
+      setProses('');
+    }
+  }
+  if (galat === 'sql') return /*#__PURE__*/React.createElement("div", {
+    className: "card catatan-cadangan",
+    style: {
+      background: '#fffbeb',
+      borderColor: '#fcd34d',
+      color: '#92400e'
+    }
+  }, "⚠️ Fitur cadangan belum aktif di server. Jalankan dulu ", /*#__PURE__*/React.createElement("b", null, "supermad_cadangan.sql"), " di Supabase SUPERMAD (SQL Editor), lalu muat ulang halaman ini.");
+  if (galat) return /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, "Gagal memuat: ", galat, " ", /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline btn-sm",
+    onClick: muat
+  }, "🔄 Coba lagi"));
+  if (!info) return /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, "⏳ Memuat daftar tabel…");
+  const akhir = info.terakhir_unduh;
+  const h = akhir ? hariSejakIso(akhir.waktu) : null;
+  const jatuhTempo = akhir ? new Date(new Date(akhir.waktu).getTime() + CADANGAN_HARI * 86400000).toISOString() : null;
+  const perlu = h === null || h >= CADANGAN_HARI;
+  const totalServer = info.tabel.reduce((a, t) => a + Number(t.baris || 0), 0);
+  const kolomRahasia = info.tabel.filter(t => (t.kolom_dilewati || []).length);
+  const dariFile = berkas ? Object.keys(berkas.isi.tabel) : [];
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "card",
+    style: {
+      marginBottom: 12
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontWeight: 900,
+      color: 'var(--p3)',
+      fontSize: '1rem',
+      marginBottom: 4
+    }
+  }, "💾 Cadangan data SUPERMAD"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '.8rem',
+      color: 'var(--text2)',
+      lineHeight: 1.6,
+      marginBottom: 10
+    }
+  }, "Proyek Supabase gratis tidak menyimpan cadangan. Unduh berkas cadangan setiap minggu dan simpan di tempat pribadi, misalnya Google Drive milik pengelola. Bila ada data terhapus, berkas ini dipakai untuk memulihkannya di bagian bawah halaman ini."), /*#__PURE__*/React.createElement("div", {
+    className: 'status-cadangan ' + (perlu ? 'perlu' : 'aman'),
+    style: {
+      padding: '9px 12px',
+      borderRadius: 10,
+      fontSize: '.8rem',
+      fontWeight: 700,
+      marginBottom: 12,
+      background: perlu ? '#fffbeb' : '#f0fdf4',
+      border: '1.5px solid ' + (perlu ? '#fcd34d' : '#86efac'),
+      color: perlu ? '#92400e' : '#166534'
+    }
+  }, akhir ? /*#__PURE__*/React.createElement(React.Fragment, null, "Terakhir diunduh ", waktuWib(akhir.waktu), akhir.oleh ? ' oleh ' + akhir.oleh : '', " (", h === 0 ? 'hari ini' : h + ' hari lalu', ", ", angkaId(akhir.jumlah_baris), " baris).", perlu ? ' Sudah waktunya mengunduh cadangan baru.' : ` Cadangan berikutnya: ${tanggalWib(jatuhTempo)}.`) : 'Belum pernah ada cadangan yang diunduh. Sebaiknya unduh sekarang.'), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      flexWrap: 'wrap',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary",
+    disabled: !!proses,
+    onClick: unduh
+  }, "⬇️ Unduh cadangan"), terakhirIsi && /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline",
+    disabled: !!proses,
+    onClick: unduhExcel
+  }, "📊 Unduh juga versi Excel"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: '.74rem',
+      color: 'var(--text2)'
+    }
+  }, info.tabel.length, " tabel · ", angkaId(totalServer), " baris saat ini")), proses && /*#__PURE__*/React.createElement("div", {
+    className: "kemajuan-cadangan",
+    style: {
+      marginTop: 10,
+      fontSize: '.78rem',
+      color: 'var(--p3)',
+      fontWeight: 700
+    }
+  }, "⏳ ", proses), terakhirIsi && !proses && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 8,
+      fontSize: '.76rem',
+      color: 'var(--text2)'
+    }
+  }, "Berkas ", /*#__PURE__*/React.createElement("b", {
+    className: "mono"
+  }, terakhirIsi.nama), " sudah diunduh. Versi Excel hanya untuk dibaca; pemulihan memakai berkas JSON."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: 'var(--surface2)',
+      borderRadius: 10,
+      padding: '10px 12px',
+      fontSize: '.76rem',
+      color: 'var(--text2)',
+      lineHeight: 1.6,
+      marginTop: 12
+    }
+  }, "🔒 Berkas berisi ", /*#__PURE__*/React.createElement("b", null, "data pribadi guru dan siswa"), ". Simpan di tempat pribadi dan jangan dibagikan. Yang tidak ikut: kolom password, token login, dan kode akses; sesi login, kode pendaftaran operator, dan rincian murid inklusi (dirahasiakan dari Admin, operator mengunduh cadangannya sendiri); serta file gambar/berkas yang diunggah (yang tersimpan hanya alamatnya)."), /*#__PURE__*/React.createElement("details", {
+    style: {
+      marginTop: 10
+    }
+  }, /*#__PURE__*/React.createElement("summary", {
+    style: {
+      cursor: 'pointer',
+      fontSize: '.78rem',
+      fontWeight: 700,
+      color: 'var(--p)'
+    }
+  }, "Lihat daftar tabel yang dicadangkan"), /*#__PURE__*/React.createElement("table", {
+    className: "daftar tabel-cadangan",
+    style: {
+      marginTop: 8
+    }
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "#"), /*#__PURE__*/React.createElement("th", null, "Tabel"), /*#__PURE__*/React.createElement("th", {
+    style: {
+      textAlign: 'right'
+    }
+  }, "Baris"), /*#__PURE__*/React.createElement("th", null, "Kolom tidak disertakan"))), /*#__PURE__*/React.createElement("tbody", null, info.tabel.map((t, i) => /*#__PURE__*/React.createElement("tr", {
+    key: t.nama
+  }, /*#__PURE__*/React.createElement("td", null, i + 1), /*#__PURE__*/React.createElement("td", {
+    className: "mono"
+  }, t.nama), /*#__PURE__*/React.createElement("td", {
+    style: {
+      textAlign: 'right'
+    }
+  }, angkaId(t.baris)), /*#__PURE__*/React.createElement("td", null, (t.kolom_dilewati || []).join(', ')))))), (info.dikecualikan || []).length > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '.74rem',
+      color: 'var(--text2)',
+      marginTop: 6
+    }
+  }, "Tidak ikut: ", info.dikecualikan.map(x => x.nama + ' (' + x.alasan + ')').join('; '), "."))), /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontWeight: 900,
+      color: 'var(--p3)',
+      fontSize: '1rem',
+      marginBottom: 4
+    }
+  }, "♻️ Pulihkan dari berkas cadangan"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '.8rem',
+      color: 'var(--text2)',
+      lineHeight: 1.6,
+      marginBottom: 10
+    }
+  }, "Pilih berkas ", /*#__PURE__*/React.createElement("b", null, "Cadangan_SUPERMAD_….json"), ". SUPERMAD hanya ", /*#__PURE__*/React.createElement("b", null, "menambahkan baris yang hilang"), "; data yang ada sekarang tidak diubah dan tidak dihapus. Akun pengguna, guru, atau madrasah yang dipulihkan mendapat password, token, atau kode akses acak, jadi perlu diatur ulang oleh admin atau operator."), /*#__PURE__*/React.createElement("input", {
+    type: "file",
+    accept: ".json,application/json",
+    "aria-label": "Berkas cadangan",
+    disabled: !!proses,
+    onChange: e => bacaBerkas(e.target.files && e.target.files[0])
+  }), berkas && /*#__PURE__*/React.createElement("div", {
+    className: "pratinjau-pulih",
+    style: {
+      marginTop: 12
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '.8rem',
+      marginBottom: 8
+    }
+  }, "Cadangan ", /*#__PURE__*/React.createElement("b", null, berkas.isi.dibuat_wib || berkas.isi.dibuat), berkas.isi.oleh ? ' oleh ' + berkas.isi.oleh : '', " · ", dariFile.length, " tabel · ", angkaId(berkas.isi.jumlah_baris), " baris.", berkas.isi.sumber && berkas.isi.sumber !== SUPA_URL && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: '#b45309'
+    }
+  }, " Berkas ini berasal dari proyek Supabase lain.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      overflowX: 'auto'
+    }
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "daftar tabel-pulih"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Tabel"), /*#__PURE__*/React.createElement("th", {
+    style: {
+      textAlign: 'right'
+    }
+  }, "Di berkas"), /*#__PURE__*/React.createElement("th", {
+    style: {
+      textAlign: 'right'
+    }
+  }, "Di server sekarang"), /*#__PURE__*/React.createElement("th", null, "Hasil"))), /*#__PURE__*/React.createElement("tbody", null, dariFile.map(t => {
+    const s = info.tabel.find(x => x.nama === t);
+    const r = (hasilPulih || []).find(x => x.tabel === t);
+    return /*#__PURE__*/React.createElement("tr", {
+      key: t
+    }, /*#__PURE__*/React.createElement("td", {
+      className: "mono"
+    }, t), /*#__PURE__*/React.createElement("td", {
+      style: {
+        textAlign: 'right'
+      }
+    }, angkaId(berkas.isi.tabel[t].jumlah)), /*#__PURE__*/React.createElement("td", {
+      style: {
+        textAlign: 'right'
+      }
+    }, s ? angkaId(s.baris) : '—'), /*#__PURE__*/React.createElement("td", null, !r ? s ? '' : 'tidak ada di server' : /*#__PURE__*/React.createElement(React.Fragment, null, r.masuk ? /*#__PURE__*/React.createElement("b", {
+      style: {
+        color: 'var(--green, #15803d)'
+      }
+    }, "+", angkaId(r.masuk), " dipulihkan ") : null, r.sudah_ada ? /*#__PURE__*/React.createElement("span", null, angkaId(r.sudah_ada), " sudah ada ") : null, r.gagal ? /*#__PURE__*/React.createElement("b", {
+      style: {
+        color: '#b91c1c'
+      }
+    }, angkaId(r.gagal), " gagal ") : null, r.dilewati ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: '.72rem',
+        color: '#b45309'
+      }
+    }, r.dilewati) : null, r.galat && r.galat.length ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: '.72rem',
+        color: '#b91c1c'
+      }
+    }, r.galat.join(' · ')) : null, r.diisi_acak ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: '.72rem',
+        color: 'var(--text2)'
+      }
+    }, r.diisi_acak.join(', '), " diisi acak, perlu diatur ulang") : null, !r.masuk && !r.gagal && !r.dilewati && !r.sudah_ada ? '—' : null)));
+  })))), berkas.isi.tabel.supermad_toko_pengaturan && /*#__PURE__*/React.createElement("label", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      alignItems: 'flex-start',
+      fontWeight: 600,
+      fontSize: '.78rem',
+      marginTop: 10,
+      color: 'var(--text1)'
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    style: {
+      width: 'auto',
+      marginTop: 2
+    },
+    "aria-label": "Timpa pengaturan penjual",
+    checked: timpaToko,
+    onChange: e => setTimpaToko(e.target.checked)
+  }), /*#__PURE__*/React.createElement("span", null, "Timpa juga ⚙️ Pengaturan penjual dengan isi berkas (nama usaha, rekening, tanda tangan, harga, mode uji). Centang ini bila memulihkan ke proyek Supabase baru; biarkan kosong untuk pemulihan biasa.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      marginTop: 12,
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-gold",
+    disabled: !!proses,
+    onClick: pulihkan
+  }, "♻️ Pulihkan baris yang hilang"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline",
+    disabled: !!proses,
+    onClick: () => {
+      setBerkas(null);
+      setHasilPulih(null);
+    }
+  }, "Batal")))));
+}
 function App() {
   const q = new URLSearchParams(location.search);
   const [toko, setToko] = useState(null);
