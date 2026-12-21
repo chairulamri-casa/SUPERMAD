@@ -55,26 +55,34 @@
     <li>Buka <b>supermad.my.id</b>, tekan <b>Daftar Akun Operator</b>, masukkan token, lalu isi nama, NIP, username, dan password Anda.</li>
     <li><b>Catat kode akses madrasah</b> yang tampil setelah mendaftar. Kode ini juga ada di menu ⚙️ Profil.</li>
   </ol>
-  <div class="kotak">Masuk berikutnya: <b>Login Madrasah</b> → isi <b>NPSN</b> dan <b>kode akses madrasah</b> → pilih nama Anda → masukkan password akun.</div>
+  <div class="kotak">Masuk berikutnya: <b>Login Operator</b> → isi <b>NPSN</b> dan <b>kode akses madrasah</b> → pilih nama Anda → masukkan password akun. Kode akses madrasah khusus operator.</div>
 
   <h2>B. Siapkan data madrasah (operator)</h2>
   <ol>
     <li><b>⚙️ Profil</b>: lengkapi nama dan NIP kepala madrasah. <b>📅 Semester</b>: tetapkan semester aktif.</li>
     <li><b>👨‍🏫 Daftar Guru</b>: tekan <b>Template Excel</b>, isi daftar guru, lalu <b>Import Excel</b>. Tekan <b>Print Token</b> dan bagikan slip token kepada setiap guru.</li>
-    <li><b>👤 Pengguna</b>: buat akun kepala madrasah (jabatan Kepala Madrasah) agar bisa menjadwalkan dan melaksanakan supervisi.</li>
+    <li><b>👤 Pengguna</b>: buat akun dengan peran <b>Kepala Madrasah</b> dan, bila ada, <b>Waka / Supervisor</b>. Token pribadi setiap akun tampil di daftar. Tekan <b>Cetak Token Kepala/Waka</b> dan serahkan slipnya. Bila token hilang, tekan <b>🔁 Token baru</b>.</li>
+    <li><b>👥 Tim Supervisor</b> (di bawah daftar pengguna, juga di akun kepala): tugaskan guru kepada setiap waka.</li>
     <li><b>🏫 Kelas &amp; Siswa</b>: masukkan kelas dan siswa, boleh dari file Excel.</li>
     <li>Minta guru mengisi <b>Mapel &amp; Kelas Saya</b>, lalu periksa di <b>✔️ Periksa Penugasan</b>. Atur komponen nilai di <b>📐 Pengaturan Penilaian</b>.</li>
   </ol>
   <div class="kotak">Kartu <b>Kesiapan data madrasah</b> di Beranda menunjukkan langkah yang belum selesai. Tekan <b>Lengkapi →</b> untuk langsung membuka menunya.</div>
 
-  <h2>C. Peran kepala madrasah dan guru</h2>
+  <h2>C. Peran kepala madrasah, waka, dan guru</h2>
   <div class="dua">
     <div class="peran">
       <b class="j">Kepala madrasah</b>
       <ul>
-        <li>Masuk lewat <b>Login Madrasah</b> (NPSN dan kode akses), lalu memilih akunnya.</li>
-        <li>Membuat jadwal, melaksanakan supervisi dengan instrumen PM-KBC, dan menyusun RTL untuk guru.</li>
-        <li>Memantau guru dan menyusun perencanaan madrasah di menu Perencanaan Berbasis Data.</li>
+        <li>Masuk lewat <b>Login Kepala / Waka</b> dengan NPSN dan token pribadi dari operator.</li>
+        <li>Membuat jadwal, menugaskan guru kepada waka di <b>👥 Tim Supervisor</b>, melaksanakan supervisi, dan mengesahkan hasilnya.</li>
+        <li>Memantau semua guru dan menyusun perencanaan madrasah di menu Perencanaan Berbasis Data.</li>
+      </ul>
+    </div>
+    <div class="peran">
+      <b class="j">Waka / Supervisor</b>
+      <ul>
+        <li>Masuk lewat <b>Login Kepala / Waka</b> dengan NPSN dan token pribadi.</li>
+        <li>Hanya melihat dan menyupervisi guru yang ditugaskan kepala madrasah, tanpa akses pengaturan.</li>
       </ul>
     </div>
     <div class="peran">
@@ -91,7 +99,7 @@
   <ol>
     <li>Unduh cadangan data secara berkala di menu <b>💾 Cadangan</b>.</li>
     <li>Fitur bertanda <b>Lengkap</b> di menu samping memerlukan Paket Lengkap. Fitur Paket Dasar tetap gratis dan data madrasah tetap aman.</li>
-    <li>Jangan bagikan kode akses madrasah dan password kepada orang di luar madrasah.</li>
+    <li>Jangan bagikan kode akses madrasah, password, dan token kepada orang lain. Di perangkat yang dipakai bersama, tekan <b>⇄ Ganti</b> di pojok kanan atas: pengguna berikutnya cukup memasukkan tokennya.</li>
   </ol>
 
   <div class="kaki">
