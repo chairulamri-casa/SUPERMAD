@@ -77,7 +77,7 @@ table.daftar td{padding:8px;border-top:1px solid var(--border);vertical-align:to
 const IKON_SUPERMAD = 'data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22200%22%20height=%22200%22%20viewBox=%220%200%20200%20200%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22smg%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%231A6B5C%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230F4238%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x=%2210%22%20y=%2210%22%20width=%22180%22%20height=%22180%22%20rx=%2240%22%20fill=%22url(%23smg)%22/%3E%3Crect%20x=%2250%22%20y=%2244%22%20width=%22100%22%20height=%22124%22%20rx=%2212%22%20fill=%22%23FFFFFF%22/%3E%3Crect%20x=%2276%22%20y=%2234%22%20width=%2248%22%20height=%2222%22%20rx=%228%22%20fill=%22%23F4A62A%22/%3E%3Crect%20x=%2288%22%20y=%2240%22%20width=%2224%22%20height=%228%22%20rx=%224%22%20fill=%22%230F4238%22/%3E%3Cg%20stroke=%22%23CFE3DC%22%20stroke-width=%227%22%20stroke-linecap=%22round%22%3E%3Cline%20x1=%2266%22%20y1=%2280%22%20x2=%22134%22%20y2=%2280%22/%3E%3Cline%20x1=%2266%22%20y1=%2298%22%20x2=%22120%22%20y2=%2298%22/%3E%3C/g%3E%3Cpath%20d=%22M70%20128%20L%2090%20146%20L%20132%20108%22%20fill=%22none%22%20stroke=%22%23F4A62A%22%20stroke-width=%2212%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E';
 const SUPA_URL = 'https://tniozbaqrsukkxecwidc.supabase.co';
 const SUPA_KEY = 'sb_publishable_ePzLJn5SqfTCgxUNh1qOMg_oJZwpXpd';
-const VERSI = '2026.12.20-1603';
+const VERSI = '2026.12.21-2347';
 // Sesi login pengelola disimpan terpisah dari aplikasi SUPERMAD
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, {
   auth: {
@@ -780,7 +780,26 @@ function HalamanPesanan({
       fontSize: '.74rem',
       color: 'var(--text2)'
     }
-  }, rupiah(p.harga), " (", UKURAN[p.ukuran], ") + kode unik ", /*#__PURE__*/React.createElement("b", null, p.kode_unik), ". Tiga digit terakhir membantu kami mengenali transfer Anda."), p.guru_terhitung > (p.guru_diketik || 0) && p.guru_diketik != null && /*#__PURE__*/React.createElement("div", {
+  }, p.kode_unik > 0 ? /*#__PURE__*/React.createElement(React.Fragment, null, rupiah(p.harga), " (", UKURAN[p.ukuran], ") + kode unik ", /*#__PURE__*/React.createElement("b", null, p.kode_unik), ". Tiga digit terakhir membantu kami mengenali transfer Anda.") : /*#__PURE__*/React.createElement(React.Fragment, null, rupiah(p.harga), " (", UKURAN[p.ukuran], ").")), !(p.kode_unik > 0) && /*#__PURE__*/React.createElement("div", {
+    className: "berita-transfer",
+    style: {
+      marginTop: 8,
+      padding: '8px 12px',
+      background: '#fffbeb',
+      border: '1px solid #fcd34d',
+      borderRadius: 10,
+      color: '#92400e',
+      fontSize: '.8rem'
+    }
+  }, "Bila bisa, tulis NPSN ", /*#__PURE__*/React.createElement("b", {
+    className: "mono"
+  }, p.npsn), " di berita/keterangan transfer agar pembayaran Anda mudah kami kenali. Tidak wajib, karena kami juga mencocokkan dari bukti transfer.", /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-outline btn-sm",
+    style: {
+      marginLeft: 8
+    },
+    onClick: () => salin(p.npsn, toast)
+  }, "Salin NPSN")), p.guru_terhitung > (p.guru_diketik || 0) && p.guru_diketik != null && /*#__PURE__*/React.createElement("div", {
     className: "catatan-guru-tercatat",
     style: {
       fontSize: '.74rem',
@@ -1151,7 +1170,7 @@ function Invoice({
     }
   }, UKURAN[p.ukuran], " · ", p.jumlah_guru, " guru · ", p.berlaku_mulai ? 'masa berlaku ' + tglID(p.berlaku_mulai) + ' s.d. ' + tglID(p.berlaku_sampai) : 'berlaku ' + (p.masa_hari || 365) + ' hari sejak token diaktifkan')), /*#__PURE__*/React.createElement("td", {
     className: "kanan"
-  }, rupiah(p.harga))), /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", null, "2"), /*#__PURE__*/React.createElement("td", null, "Kode unik pembayaran"), /*#__PURE__*/React.createElement("td", {
+  }, rupiah(p.harga))), p.kode_unik > 0 && /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", null, "2"), /*#__PURE__*/React.createElement("td", null, "Kode unik pembayaran"), /*#__PURE__*/React.createElement("td", {
     className: "kanan"
   }, rupiah(p.kode_unik))), /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", null), /*#__PURE__*/React.createElement("td", {
     className: "kanan"
@@ -1741,7 +1760,7 @@ function DaftarPesanan({
     style: {
       textAlign: 'right'
     }
-  }, /*#__PURE__*/React.createElement("b", null, rupiah(x.total)), (x.jenis || 'beli') === 'beli' && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("b", null, rupiah(x.total)), (x.jenis || 'beli') === 'beli' && x.kode_unik > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       color: 'var(--text3)',
       fontSize: '.7rem'
@@ -1858,12 +1877,19 @@ function PeriksaPesanan({
       lineHeight: 1.7,
       marginBottom: 10
     }
-  }, /*#__PURE__*/React.createElement("b", null, x.nama_madrasah), " (NPSN ", x.npsn, ") · ", x.pemesan_nama, ", ", x.pemesan_jabatan, " · ", x.pemesan_hp, x.pemesan_email ? ' · ' + x.pemesan_email : '', /*#__PURE__*/React.createElement("br", null), gratis ? /*#__PURE__*/React.createElement(React.Fragment, null, "Daftar Gratis — tanpa pembayaran. Bila disetujui, fitur Lengkap terbuka ", /*#__PURE__*/React.createElement("b", null, x.masa_hari, " hari"), " mulai hari ini, dan madrasah yang belum punya akun mendapat token registrasi operator.") : /*#__PURE__*/React.createElement(React.Fragment, null, "Tagihan ", /*#__PURE__*/React.createElement("b", {
+  }, /*#__PURE__*/React.createElement("b", null, x.nama_madrasah), " (NPSN ", x.npsn, ") · ", x.pemesan_nama, ", ", x.pemesan_jabatan, " · ", x.pemesan_hp, x.pemesan_email ? ' · ' + x.pemesan_email : '', /*#__PURE__*/React.createElement("br", null), gratis ? /*#__PURE__*/React.createElement(React.Fragment, null, "Daftar Gratis — tanpa pembayaran. Bila disetujui, fitur Lengkap terbuka ", /*#__PURE__*/React.createElement("b", null, x.masa_hari, " hari"), " mulai hari ini, dan madrasah yang belum punya akun mendapat token registrasi operator.") : x.kode_unik > 0 ? /*#__PURE__*/React.createElement(React.Fragment, null, "Tagihan ", /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: '1.05rem',
       color: '#b45309'
     }
-  }, rupiah(x.total)), " — cocokkan dengan mutasi rekening (perhatikan 3 digit kode unik ", /*#__PURE__*/React.createElement("b", null, x.kode_unik), ")."), !gratis && x.guru_diketik != null && /*#__PURE__*/React.createElement("div", {
+  }, rupiah(x.total)), " — cocokkan dengan mutasi rekening (perhatikan 3 digit kode unik ", /*#__PURE__*/React.createElement("b", null, x.kode_unik), ").") : /*#__PURE__*/React.createElement(React.Fragment, null, "Tagihan ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: '1.05rem',
+      color: '#b45309'
+    }
+  }, rupiah(x.total)), " — cocokkan dengan mutasi rekening: cari NPSN ", /*#__PURE__*/React.createElement("b", {
+    className: "mono"
+  }, x.npsn), " di berita transfer, atau lihat nama pengirim di bukti transfer."), !gratis && x.guru_diketik != null && /*#__PURE__*/React.createElement("div", {
     className: "guru-periksa",
     style: {
       marginTop: 4
@@ -2961,7 +2987,7 @@ function ArusKas({
       marginTop: 8,
       lineHeight: 1.6
     }
-  }, "Uang masuk = pembelian Paket Lengkap yang sudah disetujui. Tanggal dan jumlah memakai catatan penerimaan bila sudah dikonfirmasi; bila belum, memakai tanggal persetujuan dan total tagihan (termasuk kode unik). Uang keluar dicatat sendiri oleh admin. Saldo dihitung sejak catatan pertama. Tidak dihitung sebagai uang masuk: ", rp0.admin, " penetapan admin Rp0, ", rp0.gratis, " daftar gratis Rp0", ikutUji ? '' : ', dan ' + lunasUji.length + ' pesanan uji coba (' + rupiah(lunasUji.reduce((a, x) => a + x.total, 0)) + ')', ".", belumDicatat > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, " ", /*#__PURE__*/React.createElement("b", {
+  }, "Uang masuk = pembelian Paket Lengkap yang sudah disetujui. Tanggal dan jumlah memakai catatan penerimaan bila sudah dikonfirmasi; bila belum, memakai tanggal persetujuan dan total tagihan (pesanan lama sudah termasuk kode unik). Uang keluar dicatat sendiri oleh admin. Saldo dihitung sejak catatan pertama. Tidak dihitung sebagai uang masuk: ", rp0.admin, " penetapan admin Rp0, ", rp0.gratis, " daftar gratis Rp0", ikutUji ? '' : ', dan ' + lunasUji.length + ' pesanan uji coba (' + rupiah(lunasUji.reduce((a, x) => a + x.total, 0)) + ')', ".", belumDicatat > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, " ", /*#__PURE__*/React.createElement("b", {
     className: "tanpa-cetak",
     style: {
       color: '#92400e'
